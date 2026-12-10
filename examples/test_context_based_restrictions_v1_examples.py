@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# (C) Copyright IBM Corp. 2024.
+# (C) Copyright IBM Corp. 2026.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -30,10 +30,6 @@ from ibm_platform_services.context_based_restrictions_v1 import *
 # CONTEXT_BASED_RESTRICTIONS_AUTH_TYPE=iam
 # CONTEXT_BASED_RESTRICTIONS_APIKEY=<IAM apikey>
 # CONTEXT_BASED_RESTRICTIONS_AUTH_URL=<IAM token service base URL - omit this if using the production environment>
-# CONTEXT_BASED_RESTRICTIONS_TEST_ACCOUNT_ID=<the id of the account under which test CBR zones and rules are created>
-# CONTEXT_BASED_RESTRICTIONS_TEST_SERVICE_NAME=<the name of the service to be associated with the test CBR rules>
-# CONTEXT_BASED_RESTRICTIONS_TEST_VPC_CRN=<the CRN of the vpc instance to be associated with the test CBR rules>
-#
 #
 # These configuration properties can be exported as environment variables, or stored
 # in a configuration file and then:
@@ -44,14 +40,6 @@ config_file = 'context_based_restrictions_v1.env'
 context_based_restrictions_service = None
 
 config = None
-
-account_id = None
-service_name = None
-vpc_crn = None
-zone_id = None
-zone_rev = None
-rule_id = None
-rule_rev = None
 
 
 ##############################################################################
@@ -80,15 +68,6 @@ class TestContextBasedRestrictionsV1Examples:
             global config
             config = read_external_sources(ContextBasedRestrictionsV1.DEFAULT_SERVICE_NAME)
 
-            global account_id
-            account_id = config['TEST_ACCOUNT_ID']
-
-            global service_name
-            service_name = config['TEST_SERVICE_NAME']
-
-            global vpc_crn
-            vpc_crn = config['TEST_VPC_CRN']
-
         print('Setup complete.')
 
     needscredentials = pytest.mark.skipif(
@@ -102,71 +81,26 @@ class TestContextBasedRestrictionsV1Examples:
         """
         try:
             print('\ncreate_zone() result:')
+
             # begin-create_zone
 
-            ip_address_model = {
+            address_model = {
                 'type': 'ipAddress',
                 'value': '169.23.56.234',
-            }
-            ip_address_v6_model = {
-                'type': 'ipAddress',
-                'value': '3ffe:1900:fe21:4545::',
-            }
-            ip_range_address_model = {
-                'type': 'ipRange',
-                'value': '169.23.22.0-169.23.22.255',
-            }
-            ip_range_address_v6_model = {
-                'type': 'ipRange',
-                'value': '3ffe:1900:fe21:4545::-3ffe:1900:fe21:6767::',
-            }
-            subnet_address_model = {
-                'type': 'subnet',
-                'value': '192.0.2.0/24',
-            }
-            vpc_address_model = {
-                'type': 'vpc',
-                'value': vpc_crn,
-            }
-            instance_address_model = {
-                'type': 'instance',
-                'value': vpc_crn,
-            }
-            service_ref_address_model = {
-                'type': 'serviceRef',
-                'ref': {
-                    'account_id': account_id,
-                    'service_name': 'cloud-object-storage',
-                },
-            }
-            excluded_ip_address_model = {
-                'type': 'ipAddress',
-                'value': '169.23.22.127',
             }
 
             response = context_based_restrictions_service.create_zone(
                 name='an example of zone',
-                account_id=account_id,
-                addresses=[
-                    ip_address_model,
-                    ip_address_v6_model,
-                    ip_range_address_model,
-                    ip_range_address_v6_model,
-                    subnet_address_model,
-                    vpc_address_model,
-                    instance_address_model,
-                    service_ref_address_model,
-                ],
+                account_id='12ab34cd56ef78ab90cd12ef34ab56cd',
+                addresses=[address_model],
                 description='this is an example of zone',
-                excluded=[excluded_ip_address_model],
+                excluded=[address_model],
             )
             zone = response.get_result()
 
             print(json.dumps(zone, indent=2))
 
             # end-create_zone
-            global zone_id
-            zone_id = zone['id']
 
         except ApiException as e:
             pytest.fail(str(e))
@@ -178,17 +112,29 @@ class TestContextBasedRestrictionsV1Examples:
         """
         try:
             print('\nlist_zones() result:')
+
             # begin-list_zones
 
-            response = context_based_restrictions_service.list_zones(
-                account_id=account_id,
+            all_results = []
+            pager = ZonesPager(
+                client=context_based_restrictions_service,
+                account_id='testString',
+                x_correlation_id='testString',
+                transaction_id='testString',
+                name='testString',
+                sort='testString',
+                limit=10,
+                view='summary',
+                sharing='local',
             )
-            zone_list = response.get_result()
+            while pager.has_next():
+                next_page = pager.get_next()
+                assert next_page is not None
+                all_results.extend(next_page)
 
-            print(json.dumps(zone_list, indent=2))
+            print(json.dumps(all_results, indent=2))
 
             # end-list_zones
-
         except ApiException as e:
             pytest.fail(str(e))
 
@@ -199,18 +145,17 @@ class TestContextBasedRestrictionsV1Examples:
         """
         try:
             print('\nget_zone() result:')
+
             # begin-get_zone
 
             response = context_based_restrictions_service.get_zone(
-                zone_id=zone_id,
+                zone_id='testString',
             )
             zone = response.get_result()
 
             print(json.dumps(zone, indent=2))
 
             # end-get_zone
-            global zone_rev
-            zone_rev = response.headers.get("ETag")
 
         except ApiException as e:
             pytest.fail(str(e))
@@ -222,6 +167,7 @@ class TestContextBasedRestrictionsV1Examples:
         """
         try:
             print('\nreplace_zone() result:')
+
             # begin-replace_zone
 
             address_model = {
@@ -230,12 +176,13 @@ class TestContextBasedRestrictionsV1Examples:
             }
 
             response = context_based_restrictions_service.replace_zone(
-                zone_id=zone_id,
-                if_match=zone_rev,
+                zone_id='testString',
+                if_match='testString',
                 name='an example of zone',
-                account_id=account_id,
+                account_id='12ab34cd56ef78ab90cd12ef34ab56cd',
                 addresses=[address_model],
                 description='this is an example of zone',
+                excluded=[address_model],
             )
             zone = response.get_result()
 
@@ -253,6 +200,7 @@ class TestContextBasedRestrictionsV1Examples:
         """
         try:
             print('\nlist_available_serviceref_targets() result:')
+
             # begin-list_available_serviceref_targets
 
             response = context_based_restrictions_service.list_available_serviceref_targets()
@@ -273,12 +221,10 @@ class TestContextBasedRestrictionsV1Examples:
         try:
             print('\nget_serviceref_target() result:')
 
-            service_name = "containers-kubernetes"
-
             # begin-get_serviceref_target
 
             response = context_based_restrictions_service.get_serviceref_target(
-                service_name=service_name,
+                service_name='testString',
             )
             service_ref_target = response.get_result()
 
@@ -296,11 +242,12 @@ class TestContextBasedRestrictionsV1Examples:
         """
         try:
             print('\ncreate_rule() result:')
+
             # begin-create_rule
 
             rule_context_attribute_model = {
                 'name': 'networkZoneId',
-                'value': zone_id,
+                'value': '65810ac762004f22ac19f8f8edf70a34',
             }
 
             rule_context_model = {
@@ -309,16 +256,11 @@ class TestContextBasedRestrictionsV1Examples:
 
             resource_attribute_model = {
                 'name': 'accountId',
-                'value': account_id,
-            }
-
-            resource_attribute_service_name_model = {
-                'name': 'serviceName',
-                'value': service_name,
+                'value': '12ab34cd56ef78ab90cd12ef34ab56cd',
             }
 
             resource_model = {
-                'attributes': [resource_attribute_model, resource_attribute_service_name_model],
+                'attributes': [resource_attribute_model],
             }
 
             response = context_based_restrictions_service.create_rule(
@@ -332,8 +274,6 @@ class TestContextBasedRestrictionsV1Examples:
             print(json.dumps(rule, indent=2))
 
             # end-create_rule
-            global rule_id
-            rule_id = rule['id']
 
         except ApiException as e:
             pytest.fail(str(e))
@@ -345,10 +285,11 @@ class TestContextBasedRestrictionsV1Examples:
         """
         try:
             print('\nlist_rules() result:')
+
             # begin-list_rules
 
             response = context_based_restrictions_service.list_rules(
-                account_id=account_id,
+                account_id='testString',
             )
             rule_list = response.get_result()
 
@@ -366,18 +307,17 @@ class TestContextBasedRestrictionsV1Examples:
         """
         try:
             print('\nget_rule() result:')
+
             # begin-get_rule
 
             response = context_based_restrictions_service.get_rule(
-                rule_id=rule_id,
+                rule_id='testString',
             )
             rule = response.get_result()
 
             print(json.dumps(rule, indent=2))
 
             # end-get_rule
-            global rule_rev
-            rule_rev = response.headers.get("ETag")
 
         except ApiException as e:
             pytest.fail(str(e))
@@ -389,11 +329,12 @@ class TestContextBasedRestrictionsV1Examples:
         """
         try:
             print('\nreplace_rule() result:')
+
             # begin-replace_rule
 
             rule_context_attribute_model = {
                 'name': 'networkZoneId',
-                'value': zone_id,
+                'value': '76921bd873115033bd2a0909fe081b45',
             }
 
             rule_context_model = {
@@ -402,30 +343,19 @@ class TestContextBasedRestrictionsV1Examples:
 
             resource_attribute_model = {
                 'name': 'accountId',
-                'value': account_id,
-            }
-
-            resource_attribute_service_name_model = {
-                'name': 'serviceName',
-                'value': service_name,
-            }
-
-            resource_tag_attribute_model = {
-                'name': 'tagName',
-                'value': 'tagValue',
+                'value': '12ab34cd56ef78ab90cd12ef34ab56cd',
             }
 
             resource_model = {
-                'attributes': [resource_attribute_model, resource_attribute_service_name_model],
-                'tags': [resource_tag_attribute_model],
+                'attributes': [resource_attribute_model],
             }
 
             response = context_based_restrictions_service.replace_rule(
-                rule_id=rule_id,
-                if_match=rule_rev,
+                rule_id='testString',
+                if_match='testString',
                 contexts=[rule_context_model],
                 resources=[resource_model],
-                description='this is an example of updated rule',
+                description='this is an example of rule',
                 enforcement_mode='disabled',
             )
             rule = response.get_result()
@@ -444,10 +374,11 @@ class TestContextBasedRestrictionsV1Examples:
         """
         try:
             print('\nget_account_settings() result:')
+
             # begin-get_account_settings
 
             response = context_based_restrictions_service.get_account_settings(
-                account_id=account_id,
+                account_id='testString',
             )
             account_settings = response.get_result()
 
@@ -459,39 +390,121 @@ class TestContextBasedRestrictionsV1Examples:
             pytest.fail(str(e))
 
     @needscredentials
+    def test_create_zone_assignment_example(self):
+        """
+        create_zone_assignment request example
+        """
+        try:
+            print('\ncreate_zone_assignment() result:')
+
+            # begin-create_zone_assignment
+
+            enterprise_target_model = {
+                'type': 'Account',
+                'id': '9ab34cd56ef78ab90cd12ef34ab56cde',
+            }
+
+            zone_assignment_zone_spec_model = {
+                'id': '65810ac762004f22ac19f8f8edf70a34',
+            }
+
+            response = context_based_restrictions_service.create_zone_assignment(
+                account_id='12ab34cd56ef78ab90cd12ef34ab56cd',
+                target=enterprise_target_model,
+                zones=[zone_assignment_zone_spec_model],
+            )
+            zone_assignment_bulk_output = response.get_result()
+
+            print(json.dumps(zone_assignment_bulk_output, indent=2))
+
+            # end-create_zone_assignment
+
+        except ApiException as e:
+            pytest.fail(str(e))
+
+    @needscredentials
+    def test_list_zone_assignments_example(self):
+        """
+        list_zone_assignments request example
+        """
+        try:
+            print('\nlist_zone_assignments() result:')
+
+            # begin-list_zone_assignments
+
+            response = context_based_restrictions_service.list_zone_assignments(
+                account_id='testString',
+            )
+            zone_assignment_list = response.get_result()
+
+            print(json.dumps(zone_assignment_list, indent=2))
+
+            # end-list_zone_assignments
+
+        except ApiException as e:
+            pytest.fail(str(e))
+
+    @needscredentials
+    def test_get_zone_assignment_example(self):
+        """
+        get_zone_assignment request example
+        """
+        try:
+            print('\nget_zone_assignment() result:')
+
+            # begin-get_zone_assignment
+
+            response = context_based_restrictions_service.get_zone_assignment(
+                zone_assignment_id='testString',
+            )
+            zone_assignment = response.get_result()
+
+            print(json.dumps(zone_assignment, indent=2))
+
+            # end-get_zone_assignment
+
+        except ApiException as e:
+            pytest.fail(str(e))
+
+    @needscredentials
+    def test_patch_zone_assignment_example(self):
+        """
+        patch_zone_assignment request example
+        """
+        try:
+            print('\npatch_zone_assignment() result:')
+
+            # begin-patch_zone_assignment
+
+            response = context_based_restrictions_service.patch_zone_assignment(
+                zone_assignment_id='testString',
+                if_match='testString',
+            )
+            zone_assignment = response.get_result()
+
+            print(json.dumps(zone_assignment, indent=2))
+
+            # end-patch_zone_assignment
+
+        except ApiException as e:
+            pytest.fail(str(e))
+
+    @needscredentials
     def test_list_available_service_operations_example(self):
         """
         list_available_service_operations request example
         """
         try:
             print('\nlist_available_service_operations() result:')
+
             # begin-list_available_service_operations
 
-            operations_list = context_based_restrictions_service.list_available_service_operations(
-                service_name='containers-kubernetes'
-            ).get_result()
+            response = context_based_restrictions_service.list_available_service_operations()
+            operations_list = response.get_result()
 
             print(json.dumps(operations_list, indent=2))
 
             # end-list_available_service_operations
-
-        except ApiException as e:
-            pytest.fail(str(e))
-
-    @needscredentials
-    def test_delete_rule_example(self):
-        """
-        delete_rule request example
-        """
-        try:
-            # begin-delete_rule
-
-            response = context_based_restrictions_service.delete_rule(
-                rule_id=rule_id,
-            )
-
-            # end-delete_rule
-            print('\ndelete_rule() response status code: ', response.get_status_code())
 
         except ApiException as e:
             pytest.fail(str(e))
@@ -505,11 +518,47 @@ class TestContextBasedRestrictionsV1Examples:
             # begin-delete_zone
 
             response = context_based_restrictions_service.delete_zone(
-                zone_id=zone_id,
+                zone_id='testString',
             )
 
             # end-delete_zone
             print('\ndelete_zone() response status code: ', response.get_status_code())
+
+        except ApiException as e:
+            pytest.fail(str(e))
+
+    @needscredentials
+    def test_delete_rule_example(self):
+        """
+        delete_rule request example
+        """
+        try:
+            # begin-delete_rule
+
+            response = context_based_restrictions_service.delete_rule(
+                rule_id='testString',
+            )
+
+            # end-delete_rule
+            print('\ndelete_rule() response status code: ', response.get_status_code())
+
+        except ApiException as e:
+            pytest.fail(str(e))
+
+    @needscredentials
+    def test_delete_zone_assignment_example(self):
+        """
+        delete_zone_assignment request example
+        """
+        try:
+            # begin-delete_zone_assignment
+
+            response = context_based_restrictions_service.delete_zone_assignment(
+                zone_assignment_id='testString',
+            )
+
+            # end-delete_zone_assignment
+            print('\ndelete_zone_assignment() response status code: ', response.get_status_code())
 
         except ApiException as e:
             pytest.fail(str(e))

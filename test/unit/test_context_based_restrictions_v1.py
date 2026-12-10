@@ -200,7 +200,7 @@ class TestListZones:
         """
         # Set up mock
         url = preprocess_url('/v1/zones')
-        mock_response = '{"count": 5, "zones": [{"id": "id", "crn": "crn", "name": "name", "description": "description", "addresses_preview": [{"type": "ipAddress", "value": "value"}], "address_count": 13, "excluded_count": 14, "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
+        mock_response = '{"count": 5, "zones": [{"id": "id", "crn": "crn", "name": "name", "description": "description", "addresses_preview": [{"type": "ipAddress", "value": "value"}], "address_count": 13, "excluded_count": 14, "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}], "limit": 5, "first": {"href": "href"}, "next": {"href": "href"}}'
         responses.add(
             responses.GET,
             url,
@@ -215,6 +215,10 @@ class TestListZones:
         transaction_id = 'testString'
         name = 'testString'
         sort = 'testString'
+        limit = 1
+        start = 'testString'
+        view = 'summary'
+        sharing = 'local'
 
         # Invoke method
         response = _service.list_zones(
@@ -223,6 +227,10 @@ class TestListZones:
             transaction_id=transaction_id,
             name=name,
             sort=sort,
+            limit=limit,
+            start=start,
+            view=view,
+            sharing=sharing,
             headers={},
         )
 
@@ -235,6 +243,10 @@ class TestListZones:
         assert 'account_id={}'.format(account_id) in query_string
         assert 'name={}'.format(name) in query_string
         assert 'sort={}'.format(sort) in query_string
+        assert 'limit={}'.format(limit) in query_string
+        assert 'start={}'.format(start) in query_string
+        assert 'view={}'.format(view) in query_string
+        assert 'sharing={}'.format(sharing) in query_string
 
     def test_list_zones_all_params_with_retries(self):
         # Enable retries and run test_list_zones_all_params.
@@ -252,7 +264,7 @@ class TestListZones:
         """
         # Set up mock
         url = preprocess_url('/v1/zones')
-        mock_response = '{"count": 5, "zones": [{"id": "id", "crn": "crn", "name": "name", "description": "description", "addresses_preview": [{"type": "ipAddress", "value": "value"}], "address_count": 13, "excluded_count": 14, "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
+        mock_response = '{"count": 5, "zones": [{"id": "id", "crn": "crn", "name": "name", "description": "description", "addresses_preview": [{"type": "ipAddress", "value": "value"}], "address_count": 13, "excluded_count": 14, "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}], "limit": 5, "first": {"href": "href"}, "next": {"href": "href"}}'
         responses.add(
             responses.GET,
             url,
@@ -294,7 +306,7 @@ class TestListZones:
         """
         # Set up mock
         url = preprocess_url('/v1/zones')
-        mock_response = '{"count": 5, "zones": [{"id": "id", "crn": "crn", "name": "name", "description": "description", "addresses_preview": [{"type": "ipAddress", "value": "value"}], "address_count": 13, "excluded_count": 14, "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
+        mock_response = '{"count": 5, "zones": [{"id": "id", "crn": "crn", "name": "name", "description": "description", "addresses_preview": [{"type": "ipAddress", "value": "value"}], "address_count": 13, "excluded_count": 14, "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}], "limit": 5, "first": {"href": "href"}, "next": {"href": "href"}}'
         responses.add(
             responses.GET,
             url,
@@ -323,6 +335,89 @@ class TestListZones:
         # Disable retries and run test_list_zones_value_error.
         _service.disable_retries()
         self.test_list_zones_value_error()
+
+    @responses.activate
+    def test_list_zones_with_pager_get_next(self):
+        """
+        test_list_zones_with_pager_get_next()
+        """
+        # Set up a two-page mock response
+        url = preprocess_url('/v1/zones')
+        mock_response1 = '{"next":{"href":"https://myhost.com/somePath?start=1"},"total_count":2,"limit":1,"zones":[{"id":"id","crn":"crn","name":"name","description":"description","addresses_preview":[{"type":"ipAddress","value":"value"}],"address_count":13,"excluded_count":14,"href":"href","created_at":"2019-01-01T12:00:00.000Z","created_by_id":"created_by_id","last_modified_at":"2019-01-01T12:00:00.000Z","last_modified_by_id":"last_modified_by_id"}]}'
+        mock_response2 = '{"total_count":2,"limit":1,"zones":[{"id":"id","crn":"crn","name":"name","description":"description","addresses_preview":[{"type":"ipAddress","value":"value"}],"address_count":13,"excluded_count":14,"href":"href","created_at":"2019-01-01T12:00:00.000Z","created_by_id":"created_by_id","last_modified_at":"2019-01-01T12:00:00.000Z","last_modified_by_id":"last_modified_by_id"}]}'
+        responses.add(
+            responses.GET,
+            url,
+            body=mock_response1,
+            content_type='application/json',
+            status=200,
+        )
+        responses.add(
+            responses.GET,
+            url,
+            body=mock_response2,
+            content_type='application/json',
+            status=200,
+        )
+
+        # Exercise the pager class for this operation
+        all_results = []
+        pager = ZonesPager(
+            client=_service,
+            account_id='testString',
+            x_correlation_id='testString',
+            transaction_id='testString',
+            name='testString',
+            sort='testString',
+            limit=10,
+            view='summary',
+            sharing='local',
+        )
+        while pager.has_next():
+            next_page = pager.get_next()
+            assert next_page is not None
+            all_results.extend(next_page)
+        assert len(all_results) == 2
+
+    @responses.activate
+    def test_list_zones_with_pager_get_all(self):
+        """
+        test_list_zones_with_pager_get_all()
+        """
+        # Set up a two-page mock response
+        url = preprocess_url('/v1/zones')
+        mock_response1 = '{"next":{"href":"https://myhost.com/somePath?start=1"},"total_count":2,"limit":1,"zones":[{"id":"id","crn":"crn","name":"name","description":"description","addresses_preview":[{"type":"ipAddress","value":"value"}],"address_count":13,"excluded_count":14,"href":"href","created_at":"2019-01-01T12:00:00.000Z","created_by_id":"created_by_id","last_modified_at":"2019-01-01T12:00:00.000Z","last_modified_by_id":"last_modified_by_id"}]}'
+        mock_response2 = '{"total_count":2,"limit":1,"zones":[{"id":"id","crn":"crn","name":"name","description":"description","addresses_preview":[{"type":"ipAddress","value":"value"}],"address_count":13,"excluded_count":14,"href":"href","created_at":"2019-01-01T12:00:00.000Z","created_by_id":"created_by_id","last_modified_at":"2019-01-01T12:00:00.000Z","last_modified_by_id":"last_modified_by_id"}]}'
+        responses.add(
+            responses.GET,
+            url,
+            body=mock_response1,
+            content_type='application/json',
+            status=200,
+        )
+        responses.add(
+            responses.GET,
+            url,
+            body=mock_response2,
+            content_type='application/json',
+            status=200,
+        )
+
+        # Exercise the pager class for this operation
+        pager = ZonesPager(
+            client=_service,
+            account_id='testString',
+            x_correlation_id='testString',
+            transaction_id='testString',
+            name='testString',
+            sort='testString',
+            limit=10,
+            view='summary',
+            sharing='local',
+        )
+        all_results = pager.get_all()
+        assert all_results is not None
+        assert len(all_results) == 2
 
 
 class TestGetZone:
@@ -971,7 +1066,7 @@ class TestCreateRule:
         """
         # Set up mock
         url = preprocess_url('/v1/rules')
-        mock_response = '{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
+        mock_response = '{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id", "display_name": "display_name", "description": "description"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
         responses.add(
             responses.POST,
             url,
@@ -1009,6 +1104,8 @@ class TestCreateRule:
         # Construct a dict representation of a NewRuleOperationsApiTypesItem model
         new_rule_operations_api_types_item_model = {}
         new_rule_operations_api_types_item_model['api_type_id'] = 'testString'
+        new_rule_operations_api_types_item_model['display_name'] = 'testString'
+        new_rule_operations_api_types_item_model['description'] = 'testString'
 
         # Construct a dict representation of a NewRuleOperations model
         new_rule_operations_model = {}
@@ -1062,7 +1159,7 @@ class TestCreateRule:
         """
         # Set up mock
         url = preprocess_url('/v1/rules')
-        mock_response = '{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
+        mock_response = '{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id", "display_name": "display_name", "description": "description"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
         responses.add(
             responses.POST,
             url,
@@ -1100,7 +1197,7 @@ class TestListRules:
         """
         # Set up mock
         url = preprocess_url('/v1/rules')
-        mock_response = '{"count": 5, "rules": [{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
+        mock_response = '{"count": 5, "rules": [{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id", "display_name": "display_name", "description": "description"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
         responses.add(
             responses.GET,
             url,
@@ -1176,7 +1273,7 @@ class TestListRules:
         """
         # Set up mock
         url = preprocess_url('/v1/rules')
-        mock_response = '{"count": 5, "rules": [{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
+        mock_response = '{"count": 5, "rules": [{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id", "display_name": "display_name", "description": "description"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
         responses.add(
             responses.GET,
             url,
@@ -1218,7 +1315,7 @@ class TestListRules:
         """
         # Set up mock
         url = preprocess_url('/v1/rules')
-        mock_response = '{"count": 5, "rules": [{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
+        mock_response = '{"count": 5, "rules": [{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id", "display_name": "display_name", "description": "description"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
         responses.add(
             responses.GET,
             url,
@@ -1261,7 +1358,7 @@ class TestGetRule:
         """
         # Set up mock
         url = preprocess_url('/v1/rules/testString')
-        mock_response = '{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
+        mock_response = '{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id", "display_name": "display_name", "description": "description"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
         responses.add(
             responses.GET,
             url,
@@ -1303,7 +1400,7 @@ class TestGetRule:
         """
         # Set up mock
         url = preprocess_url('/v1/rules/testString')
-        mock_response = '{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
+        mock_response = '{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id", "display_name": "display_name", "description": "description"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
         responses.add(
             responses.GET,
             url,
@@ -1341,7 +1438,7 @@ class TestGetRule:
         """
         # Set up mock
         url = preprocess_url('/v1/rules/testString')
-        mock_response = '{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
+        mock_response = '{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id", "display_name": "display_name", "description": "description"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
         responses.add(
             responses.GET,
             url,
@@ -1384,7 +1481,7 @@ class TestReplaceRule:
         """
         # Set up mock
         url = preprocess_url('/v1/rules/testString')
-        mock_response = '{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
+        mock_response = '{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id", "display_name": "display_name", "description": "description"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
         responses.add(
             responses.PUT,
             url,
@@ -1422,6 +1519,8 @@ class TestReplaceRule:
         # Construct a dict representation of a NewRuleOperationsApiTypesItem model
         new_rule_operations_api_types_item_model = {}
         new_rule_operations_api_types_item_model['api_type_id'] = 'testString'
+        new_rule_operations_api_types_item_model['display_name'] = 'testString'
+        new_rule_operations_api_types_item_model['description'] = 'testString'
 
         # Construct a dict representation of a NewRuleOperations model
         new_rule_operations_model = {}
@@ -1479,7 +1578,7 @@ class TestReplaceRule:
         """
         # Set up mock
         url = preprocess_url('/v1/rules/testString')
-        mock_response = '{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
+        mock_response = '{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id", "display_name": "display_name", "description": "description"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
         responses.add(
             responses.PUT,
             url,
@@ -1519,7 +1618,7 @@ class TestReplaceRule:
         """
         # Set up mock
         url = preprocess_url('/v1/rules/testString')
-        mock_response = '{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
+        mock_response = '{"id": "id", "crn": "crn", "description": "description", "contexts": [{"attributes": [{"name": "name", "value": "value"}]}], "resources": [{"attributes": [{"name": "name", "value": "value", "operator": "operator"}], "tags": [{"name": "name", "value": "value", "operator": "operator"}]}], "operations": {"api_types": [{"api_type_id": "api_type_id", "display_name": "display_name", "description": "description"}]}, "enforcement_mode": "enabled", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
         responses.add(
             responses.PUT,
             url,
@@ -1834,6 +1933,667 @@ class TestGetAccountSettings:
 ##############################################################################
 
 ##############################################################################
+# Start of Service: ZoneAssignments
+##############################################################################
+# region
+
+
+class TestNewInstance:
+    """
+    Test Class for new_instance
+    """
+
+    def test_new_instance(self):
+        """
+        new_instance()
+        """
+        os.environ['TEST_SERVICE_AUTH_TYPE'] = 'noAuth'
+
+        service = ContextBasedRestrictionsV1.new_instance(
+            service_name='TEST_SERVICE',
+        )
+
+        assert service is not None
+        assert isinstance(service, ContextBasedRestrictionsV1)
+
+    def test_new_instance_without_authenticator(self):
+        """
+        new_instance_without_authenticator()
+        """
+        with pytest.raises(ValueError, match='authenticator must be provided'):
+            service = ContextBasedRestrictionsV1.new_instance(
+                service_name='TEST_SERVICE_NOT_FOUND',
+            )
+
+
+class TestCreateZoneAssignment:
+    """
+    Test Class for create_zone_assignment
+    """
+
+    @responses.activate
+    def test_create_zone_assignment_all_params(self):
+        """
+        create_zone_assignment()
+        """
+        # Set up mock
+        url = preprocess_url('/v1/zone_assignments')
+        mock_response = '{"assignments": [{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
+        responses.add(
+            responses.POST,
+            url,
+            body=mock_response,
+            content_type='application/json',
+            status=201,
+        )
+
+        # Construct a dict representation of a EnterpriseTarget model
+        enterprise_target_model = {}
+        enterprise_target_model['type'] = 'Account'
+        enterprise_target_model['id'] = '9ab34cd56ef78ab90cd12ef34ab56cde'
+
+        # Construct a dict representation of a ZoneAssignmentZoneSpec model
+        zone_assignment_zone_spec_model = {}
+        zone_assignment_zone_spec_model['id'] = '65810ac762004f22ac19f8f8edf70a34'
+
+        # Set up parameter values
+        account_id = '12ab34cd56ef78ab90cd12ef34ab56cd'
+        target = enterprise_target_model
+        zones = [zone_assignment_zone_spec_model]
+        x_correlation_id = 'testString'
+        transaction_id = 'testString'
+
+        # Invoke method
+        response = _service.create_zone_assignment(
+            account_id=account_id,
+            target=target,
+            zones=zones,
+            x_correlation_id=x_correlation_id,
+            transaction_id=transaction_id,
+            headers={},
+        )
+
+        # Check for correct operation
+        assert len(responses.calls) == 1
+        assert response.status_code == 201
+        # Validate body params
+        req_body = json.loads(str(responses.calls[0].request.body, 'utf-8'))
+        assert req_body['account_id'] == '12ab34cd56ef78ab90cd12ef34ab56cd'
+        assert req_body['target'] == enterprise_target_model
+        assert req_body['zones'] == [zone_assignment_zone_spec_model]
+
+    def test_create_zone_assignment_all_params_with_retries(self):
+        # Enable retries and run test_create_zone_assignment_all_params.
+        _service.enable_retries()
+        self.test_create_zone_assignment_all_params()
+
+        # Disable retries and run test_create_zone_assignment_all_params.
+        _service.disable_retries()
+        self.test_create_zone_assignment_all_params()
+
+    @responses.activate
+    def test_create_zone_assignment_required_params(self):
+        """
+        test_create_zone_assignment_required_params()
+        """
+        # Set up mock
+        url = preprocess_url('/v1/zone_assignments')
+        mock_response = '{"assignments": [{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
+        responses.add(
+            responses.POST,
+            url,
+            body=mock_response,
+            content_type='application/json',
+            status=201,
+        )
+
+        # Invoke method
+        response = _service.create_zone_assignment()
+
+        # Check for correct operation
+        assert len(responses.calls) == 1
+        assert response.status_code == 201
+
+    def test_create_zone_assignment_required_params_with_retries(self):
+        # Enable retries and run test_create_zone_assignment_required_params.
+        _service.enable_retries()
+        self.test_create_zone_assignment_required_params()
+
+        # Disable retries and run test_create_zone_assignment_required_params.
+        _service.disable_retries()
+        self.test_create_zone_assignment_required_params()
+
+
+class TestListZoneAssignments:
+    """
+    Test Class for list_zone_assignments
+    """
+
+    @responses.activate
+    def test_list_zone_assignments_all_params(self):
+        """
+        list_zone_assignments()
+        """
+        # Set up mock
+        url = preprocess_url('/v1/zone_assignments')
+        mock_response = '{"count": 5, "assignments": [{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
+        responses.add(
+            responses.GET,
+            url,
+            body=mock_response,
+            content_type='application/json',
+            status=200,
+        )
+
+        # Set up parameter values
+        account_id = 'testString'
+        x_correlation_id = 'testString'
+        transaction_id = 'testString'
+        zone_id = 'testString'
+        target_type = 'Account'
+        target_id = 'testString'
+        status = 'accepted'
+        sort = 'testString'
+
+        # Invoke method
+        response = _service.list_zone_assignments(
+            account_id,
+            x_correlation_id=x_correlation_id,
+            transaction_id=transaction_id,
+            zone_id=zone_id,
+            target_type=target_type,
+            target_id=target_id,
+            status=status,
+            sort=sort,
+            headers={},
+        )
+
+        # Check for correct operation
+        assert len(responses.calls) == 1
+        assert response.status_code == 200
+        # Validate query params
+        query_string = responses.calls[0].request.url.split('?', 1)[1]
+        query_string = urllib.parse.unquote_plus(query_string)
+        assert 'account_id={}'.format(account_id) in query_string
+        assert 'zone_id={}'.format(zone_id) in query_string
+        assert 'target_type={}'.format(target_type) in query_string
+        assert 'target_id={}'.format(target_id) in query_string
+        assert 'status={}'.format(status) in query_string
+        assert 'sort={}'.format(sort) in query_string
+
+    def test_list_zone_assignments_all_params_with_retries(self):
+        # Enable retries and run test_list_zone_assignments_all_params.
+        _service.enable_retries()
+        self.test_list_zone_assignments_all_params()
+
+        # Disable retries and run test_list_zone_assignments_all_params.
+        _service.disable_retries()
+        self.test_list_zone_assignments_all_params()
+
+    @responses.activate
+    def test_list_zone_assignments_required_params(self):
+        """
+        test_list_zone_assignments_required_params()
+        """
+        # Set up mock
+        url = preprocess_url('/v1/zone_assignments')
+        mock_response = '{"count": 5, "assignments": [{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
+        responses.add(
+            responses.GET,
+            url,
+            body=mock_response,
+            content_type='application/json',
+            status=200,
+        )
+
+        # Set up parameter values
+        account_id = 'testString'
+
+        # Invoke method
+        response = _service.list_zone_assignments(
+            account_id,
+            headers={},
+        )
+
+        # Check for correct operation
+        assert len(responses.calls) == 1
+        assert response.status_code == 200
+        # Validate query params
+        query_string = responses.calls[0].request.url.split('?', 1)[1]
+        query_string = urllib.parse.unquote_plus(query_string)
+        assert 'account_id={}'.format(account_id) in query_string
+
+    def test_list_zone_assignments_required_params_with_retries(self):
+        # Enable retries and run test_list_zone_assignments_required_params.
+        _service.enable_retries()
+        self.test_list_zone_assignments_required_params()
+
+        # Disable retries and run test_list_zone_assignments_required_params.
+        _service.disable_retries()
+        self.test_list_zone_assignments_required_params()
+
+    @responses.activate
+    def test_list_zone_assignments_value_error(self):
+        """
+        test_list_zone_assignments_value_error()
+        """
+        # Set up mock
+        url = preprocess_url('/v1/zone_assignments')
+        mock_response = '{"count": 5, "assignments": [{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
+        responses.add(
+            responses.GET,
+            url,
+            body=mock_response,
+            content_type='application/json',
+            status=200,
+        )
+
+        # Set up parameter values
+        account_id = 'testString'
+
+        # Pass in all but one required param and check for a ValueError
+        req_param_dict = {
+            "account_id": account_id,
+        }
+        for param in req_param_dict.keys():
+            req_copy = {key: val if key is not param else None for (key, val) in req_param_dict.items()}
+            with pytest.raises(ValueError):
+                _service.list_zone_assignments(**req_copy)
+
+    def test_list_zone_assignments_value_error_with_retries(self):
+        # Enable retries and run test_list_zone_assignments_value_error.
+        _service.enable_retries()
+        self.test_list_zone_assignments_value_error()
+
+        # Disable retries and run test_list_zone_assignments_value_error.
+        _service.disable_retries()
+        self.test_list_zone_assignments_value_error()
+
+
+class TestGetZoneAssignment:
+    """
+    Test Class for get_zone_assignment
+    """
+
+    @responses.activate
+    def test_get_zone_assignment_all_params(self):
+        """
+        get_zone_assignment()
+        """
+        # Set up mock
+        url = preprocess_url('/v1/zone_assignments/testString')
+        mock_response = '{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
+        responses.add(
+            responses.GET,
+            url,
+            body=mock_response,
+            content_type='application/json',
+            status=200,
+        )
+
+        # Set up parameter values
+        zone_assignment_id = 'testString'
+        x_correlation_id = 'testString'
+        transaction_id = 'testString'
+
+        # Invoke method
+        response = _service.get_zone_assignment(
+            zone_assignment_id,
+            x_correlation_id=x_correlation_id,
+            transaction_id=transaction_id,
+            headers={},
+        )
+
+        # Check for correct operation
+        assert len(responses.calls) == 1
+        assert response.status_code == 200
+
+    def test_get_zone_assignment_all_params_with_retries(self):
+        # Enable retries and run test_get_zone_assignment_all_params.
+        _service.enable_retries()
+        self.test_get_zone_assignment_all_params()
+
+        # Disable retries and run test_get_zone_assignment_all_params.
+        _service.disable_retries()
+        self.test_get_zone_assignment_all_params()
+
+    @responses.activate
+    def test_get_zone_assignment_required_params(self):
+        """
+        test_get_zone_assignment_required_params()
+        """
+        # Set up mock
+        url = preprocess_url('/v1/zone_assignments/testString')
+        mock_response = '{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
+        responses.add(
+            responses.GET,
+            url,
+            body=mock_response,
+            content_type='application/json',
+            status=200,
+        )
+
+        # Set up parameter values
+        zone_assignment_id = 'testString'
+
+        # Invoke method
+        response = _service.get_zone_assignment(
+            zone_assignment_id,
+            headers={},
+        )
+
+        # Check for correct operation
+        assert len(responses.calls) == 1
+        assert response.status_code == 200
+
+    def test_get_zone_assignment_required_params_with_retries(self):
+        # Enable retries and run test_get_zone_assignment_required_params.
+        _service.enable_retries()
+        self.test_get_zone_assignment_required_params()
+
+        # Disable retries and run test_get_zone_assignment_required_params.
+        _service.disable_retries()
+        self.test_get_zone_assignment_required_params()
+
+    @responses.activate
+    def test_get_zone_assignment_value_error(self):
+        """
+        test_get_zone_assignment_value_error()
+        """
+        # Set up mock
+        url = preprocess_url('/v1/zone_assignments/testString')
+        mock_response = '{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
+        responses.add(
+            responses.GET,
+            url,
+            body=mock_response,
+            content_type='application/json',
+            status=200,
+        )
+
+        # Set up parameter values
+        zone_assignment_id = 'testString'
+
+        # Pass in all but one required param and check for a ValueError
+        req_param_dict = {
+            "zone_assignment_id": zone_assignment_id,
+        }
+        for param in req_param_dict.keys():
+            req_copy = {key: val if key is not param else None for (key, val) in req_param_dict.items()}
+            with pytest.raises(ValueError):
+                _service.get_zone_assignment(**req_copy)
+
+    def test_get_zone_assignment_value_error_with_retries(self):
+        # Enable retries and run test_get_zone_assignment_value_error.
+        _service.enable_retries()
+        self.test_get_zone_assignment_value_error()
+
+        # Disable retries and run test_get_zone_assignment_value_error.
+        _service.disable_retries()
+        self.test_get_zone_assignment_value_error()
+
+
+class TestPatchZoneAssignment:
+    """
+    Test Class for patch_zone_assignment
+    """
+
+    @responses.activate
+    def test_patch_zone_assignment_all_params(self):
+        """
+        patch_zone_assignment()
+        """
+        # Set up mock
+        url = preprocess_url('/v1/zone_assignments/testString')
+        mock_response = '{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
+        responses.add(
+            responses.PATCH,
+            url,
+            body=mock_response,
+            content_type='application/json',
+            status=200,
+        )
+
+        # Set up parameter values
+        zone_assignment_id = 'testString'
+        if_match = 'testString'
+        x_correlation_id = 'testString'
+        transaction_id = 'testString'
+        force = False
+
+        # Invoke method
+        response = _service.patch_zone_assignment(
+            zone_assignment_id,
+            if_match,
+            x_correlation_id=x_correlation_id,
+            transaction_id=transaction_id,
+            force=force,
+            headers={},
+        )
+
+        # Check for correct operation
+        assert len(responses.calls) == 1
+        assert response.status_code == 200
+        # Validate query params
+        query_string = responses.calls[0].request.url.split('?', 1)[1]
+        query_string = urllib.parse.unquote_plus(query_string)
+        assert 'force={}'.format('true' if force else 'false') in query_string
+
+    def test_patch_zone_assignment_all_params_with_retries(self):
+        # Enable retries and run test_patch_zone_assignment_all_params.
+        _service.enable_retries()
+        self.test_patch_zone_assignment_all_params()
+
+        # Disable retries and run test_patch_zone_assignment_all_params.
+        _service.disable_retries()
+        self.test_patch_zone_assignment_all_params()
+
+    @responses.activate
+    def test_patch_zone_assignment_required_params(self):
+        """
+        test_patch_zone_assignment_required_params()
+        """
+        # Set up mock
+        url = preprocess_url('/v1/zone_assignments/testString')
+        mock_response = '{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
+        responses.add(
+            responses.PATCH,
+            url,
+            body=mock_response,
+            content_type='application/json',
+            status=200,
+        )
+
+        # Set up parameter values
+        zone_assignment_id = 'testString'
+        if_match = 'testString'
+
+        # Invoke method
+        response = _service.patch_zone_assignment(
+            zone_assignment_id,
+            if_match,
+            headers={},
+        )
+
+        # Check for correct operation
+        assert len(responses.calls) == 1
+        assert response.status_code == 200
+
+    def test_patch_zone_assignment_required_params_with_retries(self):
+        # Enable retries and run test_patch_zone_assignment_required_params.
+        _service.enable_retries()
+        self.test_patch_zone_assignment_required_params()
+
+        # Disable retries and run test_patch_zone_assignment_required_params.
+        _service.disable_retries()
+        self.test_patch_zone_assignment_required_params()
+
+    @responses.activate
+    def test_patch_zone_assignment_value_error(self):
+        """
+        test_patch_zone_assignment_value_error()
+        """
+        # Set up mock
+        url = preprocess_url('/v1/zone_assignments/testString')
+        mock_response = '{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
+        responses.add(
+            responses.PATCH,
+            url,
+            body=mock_response,
+            content_type='application/json',
+            status=200,
+        )
+
+        # Set up parameter values
+        zone_assignment_id = 'testString'
+        if_match = 'testString'
+
+        # Pass in all but one required param and check for a ValueError
+        req_param_dict = {
+            "zone_assignment_id": zone_assignment_id,
+            "if_match": if_match,
+        }
+        for param in req_param_dict.keys():
+            req_copy = {key: val if key is not param else None for (key, val) in req_param_dict.items()}
+            with pytest.raises(ValueError):
+                _service.patch_zone_assignment(**req_copy)
+
+    def test_patch_zone_assignment_value_error_with_retries(self):
+        # Enable retries and run test_patch_zone_assignment_value_error.
+        _service.enable_retries()
+        self.test_patch_zone_assignment_value_error()
+
+        # Disable retries and run test_patch_zone_assignment_value_error.
+        _service.disable_retries()
+        self.test_patch_zone_assignment_value_error()
+
+
+class TestDeleteZoneAssignment:
+    """
+    Test Class for delete_zone_assignment
+    """
+
+    @responses.activate
+    def test_delete_zone_assignment_all_params(self):
+        """
+        delete_zone_assignment()
+        """
+        # Set up mock
+        url = preprocess_url('/v1/zone_assignments/testString')
+        responses.add(
+            responses.DELETE,
+            url,
+            status=200,
+        )
+
+        # Set up parameter values
+        zone_assignment_id = 'testString'
+        x_correlation_id = 'testString'
+        transaction_id = 'testString'
+        force = False
+
+        # Invoke method
+        response = _service.delete_zone_assignment(
+            zone_assignment_id,
+            x_correlation_id=x_correlation_id,
+            transaction_id=transaction_id,
+            force=force,
+            headers={},
+        )
+
+        # Check for correct operation
+        assert len(responses.calls) == 1
+        assert response.status_code == 200
+        # Validate query params
+        query_string = responses.calls[0].request.url.split('?', 1)[1]
+        query_string = urllib.parse.unquote_plus(query_string)
+        assert 'force={}'.format('true' if force else 'false') in query_string
+
+    def test_delete_zone_assignment_all_params_with_retries(self):
+        # Enable retries and run test_delete_zone_assignment_all_params.
+        _service.enable_retries()
+        self.test_delete_zone_assignment_all_params()
+
+        # Disable retries and run test_delete_zone_assignment_all_params.
+        _service.disable_retries()
+        self.test_delete_zone_assignment_all_params()
+
+    @responses.activate
+    def test_delete_zone_assignment_required_params(self):
+        """
+        test_delete_zone_assignment_required_params()
+        """
+        # Set up mock
+        url = preprocess_url('/v1/zone_assignments/testString')
+        responses.add(
+            responses.DELETE,
+            url,
+            status=200,
+        )
+
+        # Set up parameter values
+        zone_assignment_id = 'testString'
+
+        # Invoke method
+        response = _service.delete_zone_assignment(
+            zone_assignment_id,
+            headers={},
+        )
+
+        # Check for correct operation
+        assert len(responses.calls) == 1
+        assert response.status_code == 200
+
+    def test_delete_zone_assignment_required_params_with_retries(self):
+        # Enable retries and run test_delete_zone_assignment_required_params.
+        _service.enable_retries()
+        self.test_delete_zone_assignment_required_params()
+
+        # Disable retries and run test_delete_zone_assignment_required_params.
+        _service.disable_retries()
+        self.test_delete_zone_assignment_required_params()
+
+    @responses.activate
+    def test_delete_zone_assignment_value_error(self):
+        """
+        test_delete_zone_assignment_value_error()
+        """
+        # Set up mock
+        url = preprocess_url('/v1/zone_assignments/testString')
+        responses.add(
+            responses.DELETE,
+            url,
+            status=200,
+        )
+
+        # Set up parameter values
+        zone_assignment_id = 'testString'
+
+        # Pass in all but one required param and check for a ValueError
+        req_param_dict = {
+            "zone_assignment_id": zone_assignment_id,
+        }
+        for param in req_param_dict.keys():
+            req_copy = {key: val if key is not param else None for (key, val) in req_param_dict.items()}
+            with pytest.raises(ValueError):
+                _service.delete_zone_assignment(**req_copy)
+
+    def test_delete_zone_assignment_value_error_with_retries(self):
+        # Enable retries and run test_delete_zone_assignment_value_error.
+        _service.enable_retries()
+        self.test_delete_zone_assignment_value_error()
+
+        # Disable retries and run test_delete_zone_assignment_value_error.
+        _service.disable_retries()
+        self.test_delete_zone_assignment_value_error()
+
+
+# endregion
+##############################################################################
+# End of Service: ZoneAssignments
+##############################################################################
+
+##############################################################################
 # Start of Service: Operations
 ##############################################################################
 # region
@@ -2083,6 +2843,239 @@ class TestModel_Action:
         assert action_model_json2 == action_model_json
 
 
+class TestModel_EnterpriseResource:
+    """
+    Test Class for EnterpriseResource
+    """
+
+    def test_enterprise_resource_serialization(self):
+        """
+        Test serialization/deserialization for EnterpriseResource
+        """
+
+        # Construct dict forms of any model objects needed in order to build this model.
+
+        enterprise_resource_id_model = {}  # EnterpriseResourceID
+        enterprise_resource_id_model['id'] = 'testString'
+
+        error_target_model = {}  # ErrorTarget
+        error_target_model['type'] = 'field'
+        error_target_model['name'] = 'testString'
+        error_target_model['value'] = 'testString'
+
+        error_model = {}  # Error
+        error_model['code'] = 'testString'
+        error_model['message'] = 'testString'
+        error_model['more_info'] = 'testString'
+        error_model['target'] = error_target_model
+        error_model['cause'] = 'testString'
+
+        error_container_model = {}  # ErrorContainer
+        error_container_model['errors'] = [error_model]
+        error_container_model['trace'] = 'testString'
+        error_container_model['status_code'] = 38
+
+        # Construct a json representation of a EnterpriseResource model
+        enterprise_resource_model_json = {}
+        enterprise_resource_model_json['resource_created'] = enterprise_resource_id_model
+        enterprise_resource_model_json['error_message'] = error_container_model
+
+        # Construct a model instance of EnterpriseResource by calling from_dict on the json representation
+        enterprise_resource_model = EnterpriseResource.from_dict(enterprise_resource_model_json)
+        assert enterprise_resource_model != False
+
+        # Construct a model instance of EnterpriseResource by calling from_dict on the json representation
+        enterprise_resource_model_dict = EnterpriseResource.from_dict(enterprise_resource_model_json).__dict__
+        enterprise_resource_model2 = EnterpriseResource(**enterprise_resource_model_dict)
+
+        # Verify the model instances are equivalent
+        assert enterprise_resource_model == enterprise_resource_model2
+
+        # Convert model instance back to dict and verify no loss of data
+        enterprise_resource_model_json2 = enterprise_resource_model.to_dict()
+        assert enterprise_resource_model_json2 == enterprise_resource_model_json
+
+
+class TestModel_EnterpriseResourceID:
+    """
+    Test Class for EnterpriseResourceID
+    """
+
+    def test_enterprise_resource_id_serialization(self):
+        """
+        Test serialization/deserialization for EnterpriseResourceID
+        """
+
+        # Construct a json representation of a EnterpriseResourceID model
+        enterprise_resource_id_model_json = {}
+        enterprise_resource_id_model_json['id'] = 'testString'
+
+        # Construct a model instance of EnterpriseResourceID by calling from_dict on the json representation
+        enterprise_resource_id_model = EnterpriseResourceID.from_dict(enterprise_resource_id_model_json)
+        assert enterprise_resource_id_model != False
+
+        # Construct a model instance of EnterpriseResourceID by calling from_dict on the json representation
+        enterprise_resource_id_model_dict = EnterpriseResourceID.from_dict(enterprise_resource_id_model_json).__dict__
+        enterprise_resource_id_model2 = EnterpriseResourceID(**enterprise_resource_id_model_dict)
+
+        # Verify the model instances are equivalent
+        assert enterprise_resource_id_model == enterprise_resource_id_model2
+
+        # Convert model instance back to dict and verify no loss of data
+        enterprise_resource_id_model_json2 = enterprise_resource_id_model.to_dict()
+        assert enterprise_resource_id_model_json2 == enterprise_resource_id_model_json
+
+
+class TestModel_EnterpriseTarget:
+    """
+    Test Class for EnterpriseTarget
+    """
+
+    def test_enterprise_target_serialization(self):
+        """
+        Test serialization/deserialization for EnterpriseTarget
+        """
+
+        # Construct a json representation of a EnterpriseTarget model
+        enterprise_target_model_json = {}
+        enterprise_target_model_json['type'] = 'Account'
+        enterprise_target_model_json['id'] = 'testString'
+
+        # Construct a model instance of EnterpriseTarget by calling from_dict on the json representation
+        enterprise_target_model = EnterpriseTarget.from_dict(enterprise_target_model_json)
+        assert enterprise_target_model != False
+
+        # Construct a model instance of EnterpriseTarget by calling from_dict on the json representation
+        enterprise_target_model_dict = EnterpriseTarget.from_dict(enterprise_target_model_json).__dict__
+        enterprise_target_model2 = EnterpriseTarget(**enterprise_target_model_dict)
+
+        # Verify the model instances are equivalent
+        assert enterprise_target_model == enterprise_target_model2
+
+        # Convert model instance back to dict and verify no loss of data
+        enterprise_target_model_json2 = enterprise_target_model.to_dict()
+        assert enterprise_target_model_json2 == enterprise_target_model_json
+
+
+class TestModel_Error:
+    """
+    Test Class for Error
+    """
+
+    def test_error_serialization(self):
+        """
+        Test serialization/deserialization for Error
+        """
+
+        # Construct dict forms of any model objects needed in order to build this model.
+
+        error_target_model = {}  # ErrorTarget
+        error_target_model['type'] = 'field'
+        error_target_model['name'] = 'testString'
+        error_target_model['value'] = 'testString'
+
+        # Construct a json representation of a Error model
+        error_model_json = {}
+        error_model_json['code'] = 'testString'
+        error_model_json['message'] = 'testString'
+        error_model_json['more_info'] = 'testString'
+        error_model_json['target'] = error_target_model
+        error_model_json['cause'] = 'testString'
+
+        # Construct a model instance of Error by calling from_dict on the json representation
+        error_model = Error.from_dict(error_model_json)
+        assert error_model != False
+
+        # Construct a model instance of Error by calling from_dict on the json representation
+        error_model_dict = Error.from_dict(error_model_json).__dict__
+        error_model2 = Error(**error_model_dict)
+
+        # Verify the model instances are equivalent
+        assert error_model == error_model2
+
+        # Convert model instance back to dict and verify no loss of data
+        error_model_json2 = error_model.to_dict()
+        assert error_model_json2 == error_model_json
+
+
+class TestModel_ErrorContainer:
+    """
+    Test Class for ErrorContainer
+    """
+
+    def test_error_container_serialization(self):
+        """
+        Test serialization/deserialization for ErrorContainer
+        """
+
+        # Construct dict forms of any model objects needed in order to build this model.
+
+        error_target_model = {}  # ErrorTarget
+        error_target_model['type'] = 'field'
+        error_target_model['name'] = 'testString'
+        error_target_model['value'] = 'testString'
+
+        error_model = {}  # Error
+        error_model['code'] = 'testString'
+        error_model['message'] = 'testString'
+        error_model['more_info'] = 'testString'
+        error_model['target'] = error_target_model
+        error_model['cause'] = 'testString'
+
+        # Construct a json representation of a ErrorContainer model
+        error_container_model_json = {}
+        error_container_model_json['errors'] = [error_model]
+        error_container_model_json['trace'] = 'testString'
+        error_container_model_json['status_code'] = 38
+
+        # Construct a model instance of ErrorContainer by calling from_dict on the json representation
+        error_container_model = ErrorContainer.from_dict(error_container_model_json)
+        assert error_container_model != False
+
+        # Construct a model instance of ErrorContainer by calling from_dict on the json representation
+        error_container_model_dict = ErrorContainer.from_dict(error_container_model_json).__dict__
+        error_container_model2 = ErrorContainer(**error_container_model_dict)
+
+        # Verify the model instances are equivalent
+        assert error_container_model == error_container_model2
+
+        # Convert model instance back to dict and verify no loss of data
+        error_container_model_json2 = error_container_model.to_dict()
+        assert error_container_model_json2 == error_container_model_json
+
+
+class TestModel_ErrorTarget:
+    """
+    Test Class for ErrorTarget
+    """
+
+    def test_error_target_serialization(self):
+        """
+        Test serialization/deserialization for ErrorTarget
+        """
+
+        # Construct a json representation of a ErrorTarget model
+        error_target_model_json = {}
+        error_target_model_json['type'] = 'field'
+        error_target_model_json['name'] = 'testString'
+        error_target_model_json['value'] = 'testString'
+
+        # Construct a model instance of ErrorTarget by calling from_dict on the json representation
+        error_target_model = ErrorTarget.from_dict(error_target_model_json)
+        assert error_target_model != False
+
+        # Construct a model instance of ErrorTarget by calling from_dict on the json representation
+        error_target_model_dict = ErrorTarget.from_dict(error_target_model_json).__dict__
+        error_target_model2 = ErrorTarget(**error_target_model_dict)
+
+        # Verify the model instances are equivalent
+        assert error_target_model == error_target_model2
+
+        # Convert model instance back to dict and verify no loss of data
+        error_target_model_json2 = error_target_model.to_dict()
+        assert error_target_model_json2 == error_target_model_json
+
+
 class TestModel_NewRuleOperations:
     """
     Test Class for NewRuleOperations
@@ -2097,6 +3090,8 @@ class TestModel_NewRuleOperations:
 
         new_rule_operations_api_types_item_model = {}  # NewRuleOperationsApiTypesItem
         new_rule_operations_api_types_item_model['api_type_id'] = 'testString'
+        new_rule_operations_api_types_item_model['display_name'] = 'testString'
+        new_rule_operations_api_types_item_model['description'] = 'testString'
 
         # Construct a json representation of a NewRuleOperations model
         new_rule_operations_model_json = {}
@@ -2131,6 +3126,8 @@ class TestModel_NewRuleOperationsApiTypesItem:
         # Construct a json representation of a NewRuleOperationsApiTypesItem model
         new_rule_operations_api_types_item_model_json = {}
         new_rule_operations_api_types_item_model_json['api_type_id'] = 'testString'
+        new_rule_operations_api_types_item_model_json['display_name'] = 'testString'
+        new_rule_operations_api_types_item_model_json['description'] = 'testString'
 
         # Construct a model instance of NewRuleOperationsApiTypesItem by calling from_dict on the json representation
         new_rule_operations_api_types_item_model = NewRuleOperationsApiTypesItem.from_dict(
@@ -2340,6 +3337,8 @@ class TestModel_Rule:
 
         new_rule_operations_api_types_item_model = {}  # NewRuleOperationsApiTypesItem
         new_rule_operations_api_types_item_model['api_type_id'] = 'testString'
+        new_rule_operations_api_types_item_model['display_name'] = 'testString'
+        new_rule_operations_api_types_item_model['description'] = 'testString'
 
         new_rule_operations_model = {}  # NewRuleOperations
         new_rule_operations_model['api_types'] = [new_rule_operations_api_types_item_model]
@@ -2477,6 +3476,8 @@ class TestModel_RuleList:
 
         new_rule_operations_api_types_item_model = {}  # NewRuleOperationsApiTypesItem
         new_rule_operations_api_types_item_model['api_type_id'] = 'testString'
+        new_rule_operations_api_types_item_model['display_name'] = 'testString'
+        new_rule_operations_api_types_item_model['description'] = 'testString'
 
         new_rule_operations_model = {}  # NewRuleOperations
         new_rule_operations_model['api_types'] = [new_rule_operations_api_types_item_model]
@@ -2721,6 +3722,504 @@ class TestModel_Zone:
         assert zone_model_json2 == zone_model_json
 
 
+class TestModel_ZoneAssignment:
+    """
+    Test Class for ZoneAssignment
+    """
+
+    def test_zone_assignment_serialization(self):
+        """
+        Test serialization/deserialization for ZoneAssignment
+        """
+
+        # Construct dict forms of any model objects needed in order to build this model.
+
+        zone_assignment_target_model = {}  # ZoneAssignmentTarget
+        zone_assignment_target_model['type'] = 'Account'
+        zone_assignment_target_model['id'] = 'testString'
+
+        zone_assignment_zone_model = {}  # ZoneAssignmentZone
+        zone_assignment_zone_model['id'] = 'testString'
+
+        enterprise_target_model = {}  # EnterpriseTarget
+        enterprise_target_model['type'] = 'Account'
+        enterprise_target_model['id'] = 'testString'
+
+        enterprise_resource_id_model = {}  # EnterpriseResourceID
+        enterprise_resource_id_model['id'] = 'testString'
+
+        error_target_model = {}  # ErrorTarget
+        error_target_model['type'] = 'field'
+        error_target_model['name'] = 'testString'
+        error_target_model['value'] = 'testString'
+
+        error_model = {}  # Error
+        error_model['code'] = 'testString'
+        error_model['message'] = 'testString'
+        error_model['more_info'] = 'testString'
+        error_model['target'] = error_target_model
+        error_model['cause'] = 'testString'
+
+        error_container_model = {}  # ErrorContainer
+        error_container_model['errors'] = [error_model]
+        error_container_model['trace'] = 'testString'
+        error_container_model['status_code'] = 38
+
+        enterprise_resource_model = {}  # EnterpriseResource
+        enterprise_resource_model['resource_created'] = enterprise_resource_id_model
+        enterprise_resource_model['error_message'] = error_container_model
+
+        zone_assignment_resource_model = {}  # ZoneAssignmentResource
+        zone_assignment_resource_model['target'] = enterprise_target_model
+        zone_assignment_resource_model['zone'] = enterprise_resource_model
+
+        # Construct a json representation of a ZoneAssignment model
+        zone_assignment_model_json = {}
+        zone_assignment_model_json['id'] = 'testString'
+        zone_assignment_model_json['crn'] = 'testString'
+        zone_assignment_model_json['account_id'] = 'testString'
+        zone_assignment_model_json['target'] = zone_assignment_target_model
+        zone_assignment_model_json['zone'] = zone_assignment_zone_model
+        zone_assignment_model_json['status'] = 'accepted'
+        zone_assignment_model_json['resources'] = [zone_assignment_resource_model]
+        zone_assignment_model_json['href'] = 'testString'
+        zone_assignment_model_json['created_at'] = '2019-01-01T12:00:00Z'
+        zone_assignment_model_json['created_by_id'] = 'testString'
+        zone_assignment_model_json['last_modified_at'] = '2019-01-01T12:00:00Z'
+        zone_assignment_model_json['last_modified_by_id'] = 'testString'
+
+        # Construct a model instance of ZoneAssignment by calling from_dict on the json representation
+        zone_assignment_model = ZoneAssignment.from_dict(zone_assignment_model_json)
+        assert zone_assignment_model != False
+
+        # Construct a model instance of ZoneAssignment by calling from_dict on the json representation
+        zone_assignment_model_dict = ZoneAssignment.from_dict(zone_assignment_model_json).__dict__
+        zone_assignment_model2 = ZoneAssignment(**zone_assignment_model_dict)
+
+        # Verify the model instances are equivalent
+        assert zone_assignment_model == zone_assignment_model2
+
+        # Convert model instance back to dict and verify no loss of data
+        zone_assignment_model_json2 = zone_assignment_model.to_dict()
+        assert zone_assignment_model_json2 == zone_assignment_model_json
+
+
+class TestModel_ZoneAssignmentBulkOutput:
+    """
+    Test Class for ZoneAssignmentBulkOutput
+    """
+
+    def test_zone_assignment_bulk_output_serialization(self):
+        """
+        Test serialization/deserialization for ZoneAssignmentBulkOutput
+        """
+
+        # Construct dict forms of any model objects needed in order to build this model.
+
+        zone_assignment_target_model = {}  # ZoneAssignmentTarget
+        zone_assignment_target_model['type'] = 'Account'
+        zone_assignment_target_model['id'] = 'testString'
+
+        zone_assignment_zone_model = {}  # ZoneAssignmentZone
+        zone_assignment_zone_model['id'] = 'testString'
+
+        enterprise_target_model = {}  # EnterpriseTarget
+        enterprise_target_model['type'] = 'Account'
+        enterprise_target_model['id'] = 'testString'
+
+        enterprise_resource_id_model = {}  # EnterpriseResourceID
+        enterprise_resource_id_model['id'] = 'testString'
+
+        error_target_model = {}  # ErrorTarget
+        error_target_model['type'] = 'field'
+        error_target_model['name'] = 'testString'
+        error_target_model['value'] = 'testString'
+
+        error_model = {}  # Error
+        error_model['code'] = 'testString'
+        error_model['message'] = 'testString'
+        error_model['more_info'] = 'testString'
+        error_model['target'] = error_target_model
+        error_model['cause'] = 'testString'
+
+        error_container_model = {}  # ErrorContainer
+        error_container_model['errors'] = [error_model]
+        error_container_model['trace'] = 'testString'
+        error_container_model['status_code'] = 38
+
+        enterprise_resource_model = {}  # EnterpriseResource
+        enterprise_resource_model['resource_created'] = enterprise_resource_id_model
+        enterprise_resource_model['error_message'] = error_container_model
+
+        zone_assignment_resource_model = {}  # ZoneAssignmentResource
+        zone_assignment_resource_model['target'] = enterprise_target_model
+        zone_assignment_resource_model['zone'] = enterprise_resource_model
+
+        zone_assignment_model = {}  # ZoneAssignment
+        zone_assignment_model['id'] = 'testString'
+        zone_assignment_model['crn'] = 'testString'
+        zone_assignment_model['account_id'] = 'testString'
+        zone_assignment_model['target'] = zone_assignment_target_model
+        zone_assignment_model['zone'] = zone_assignment_zone_model
+        zone_assignment_model['status'] = 'accepted'
+        zone_assignment_model['resources'] = [zone_assignment_resource_model]
+        zone_assignment_model['href'] = 'testString'
+        zone_assignment_model['created_at'] = '2019-01-01T12:00:00Z'
+        zone_assignment_model['created_by_id'] = 'testString'
+        zone_assignment_model['last_modified_at'] = '2019-01-01T12:00:00Z'
+        zone_assignment_model['last_modified_by_id'] = 'testString'
+
+        # Construct a json representation of a ZoneAssignmentBulkOutput model
+        zone_assignment_bulk_output_model_json = {}
+        zone_assignment_bulk_output_model_json['assignments'] = [zone_assignment_model]
+
+        # Construct a model instance of ZoneAssignmentBulkOutput by calling from_dict on the json representation
+        zone_assignment_bulk_output_model = ZoneAssignmentBulkOutput.from_dict(zone_assignment_bulk_output_model_json)
+        assert zone_assignment_bulk_output_model != False
+
+        # Construct a model instance of ZoneAssignmentBulkOutput by calling from_dict on the json representation
+        zone_assignment_bulk_output_model_dict = ZoneAssignmentBulkOutput.from_dict(
+            zone_assignment_bulk_output_model_json
+        ).__dict__
+        zone_assignment_bulk_output_model2 = ZoneAssignmentBulkOutput(**zone_assignment_bulk_output_model_dict)
+
+        # Verify the model instances are equivalent
+        assert zone_assignment_bulk_output_model == zone_assignment_bulk_output_model2
+
+        # Convert model instance back to dict and verify no loss of data
+        zone_assignment_bulk_output_model_json2 = zone_assignment_bulk_output_model.to_dict()
+        assert zone_assignment_bulk_output_model_json2 == zone_assignment_bulk_output_model_json
+
+
+class TestModel_ZoneAssignmentList:
+    """
+    Test Class for ZoneAssignmentList
+    """
+
+    def test_zone_assignment_list_serialization(self):
+        """
+        Test serialization/deserialization for ZoneAssignmentList
+        """
+
+        # Construct dict forms of any model objects needed in order to build this model.
+
+        zone_assignment_summary_target_model = {}  # ZoneAssignmentSummaryTarget
+        zone_assignment_summary_target_model['type'] = 'Account'
+        zone_assignment_summary_target_model['id'] = 'testString'
+
+        zone_assignment_summary_zone_model = {}  # ZoneAssignmentSummaryZone
+        zone_assignment_summary_zone_model['id'] = 'testString'
+
+        zone_assignment_summary_model = {}  # ZoneAssignmentSummary
+        zone_assignment_summary_model['id'] = 'testString'
+        zone_assignment_summary_model['crn'] = 'testString'
+        zone_assignment_summary_model['account_id'] = 'testString'
+        zone_assignment_summary_model['target'] = zone_assignment_summary_target_model
+        zone_assignment_summary_model['zone'] = zone_assignment_summary_zone_model
+        zone_assignment_summary_model['status'] = 'accepted'
+        zone_assignment_summary_model['href'] = 'testString'
+        zone_assignment_summary_model['created_at'] = '2019-01-01T12:00:00Z'
+        zone_assignment_summary_model['created_by_id'] = 'testString'
+        zone_assignment_summary_model['last_modified_at'] = '2019-01-01T12:00:00Z'
+        zone_assignment_summary_model['last_modified_by_id'] = 'testString'
+
+        # Construct a json representation of a ZoneAssignmentList model
+        zone_assignment_list_model_json = {}
+        zone_assignment_list_model_json['count'] = 38
+        zone_assignment_list_model_json['assignments'] = [zone_assignment_summary_model]
+
+        # Construct a model instance of ZoneAssignmentList by calling from_dict on the json representation
+        zone_assignment_list_model = ZoneAssignmentList.from_dict(zone_assignment_list_model_json)
+        assert zone_assignment_list_model != False
+
+        # Construct a model instance of ZoneAssignmentList by calling from_dict on the json representation
+        zone_assignment_list_model_dict = ZoneAssignmentList.from_dict(zone_assignment_list_model_json).__dict__
+        zone_assignment_list_model2 = ZoneAssignmentList(**zone_assignment_list_model_dict)
+
+        # Verify the model instances are equivalent
+        assert zone_assignment_list_model == zone_assignment_list_model2
+
+        # Convert model instance back to dict and verify no loss of data
+        zone_assignment_list_model_json2 = zone_assignment_list_model.to_dict()
+        assert zone_assignment_list_model_json2 == zone_assignment_list_model_json
+
+
+class TestModel_ZoneAssignmentResource:
+    """
+    Test Class for ZoneAssignmentResource
+    """
+
+    def test_zone_assignment_resource_serialization(self):
+        """
+        Test serialization/deserialization for ZoneAssignmentResource
+        """
+
+        # Construct dict forms of any model objects needed in order to build this model.
+
+        enterprise_target_model = {}  # EnterpriseTarget
+        enterprise_target_model['type'] = 'Account'
+        enterprise_target_model['id'] = 'testString'
+
+        enterprise_resource_id_model = {}  # EnterpriseResourceID
+        enterprise_resource_id_model['id'] = 'testString'
+
+        error_target_model = {}  # ErrorTarget
+        error_target_model['type'] = 'field'
+        error_target_model['name'] = 'testString'
+        error_target_model['value'] = 'testString'
+
+        error_model = {}  # Error
+        error_model['code'] = 'testString'
+        error_model['message'] = 'testString'
+        error_model['more_info'] = 'testString'
+        error_model['target'] = error_target_model
+        error_model['cause'] = 'testString'
+
+        error_container_model = {}  # ErrorContainer
+        error_container_model['errors'] = [error_model]
+        error_container_model['trace'] = 'testString'
+        error_container_model['status_code'] = 38
+
+        enterprise_resource_model = {}  # EnterpriseResource
+        enterprise_resource_model['resource_created'] = enterprise_resource_id_model
+        enterprise_resource_model['error_message'] = error_container_model
+
+        # Construct a json representation of a ZoneAssignmentResource model
+        zone_assignment_resource_model_json = {}
+        zone_assignment_resource_model_json['target'] = enterprise_target_model
+        zone_assignment_resource_model_json['zone'] = enterprise_resource_model
+
+        # Construct a model instance of ZoneAssignmentResource by calling from_dict on the json representation
+        zone_assignment_resource_model = ZoneAssignmentResource.from_dict(zone_assignment_resource_model_json)
+        assert zone_assignment_resource_model != False
+
+        # Construct a model instance of ZoneAssignmentResource by calling from_dict on the json representation
+        zone_assignment_resource_model_dict = ZoneAssignmentResource.from_dict(
+            zone_assignment_resource_model_json
+        ).__dict__
+        zone_assignment_resource_model2 = ZoneAssignmentResource(**zone_assignment_resource_model_dict)
+
+        # Verify the model instances are equivalent
+        assert zone_assignment_resource_model == zone_assignment_resource_model2
+
+        # Convert model instance back to dict and verify no loss of data
+        zone_assignment_resource_model_json2 = zone_assignment_resource_model.to_dict()
+        assert zone_assignment_resource_model_json2 == zone_assignment_resource_model_json
+
+
+class TestModel_ZoneAssignmentSummary:
+    """
+    Test Class for ZoneAssignmentSummary
+    """
+
+    def test_zone_assignment_summary_serialization(self):
+        """
+        Test serialization/deserialization for ZoneAssignmentSummary
+        """
+
+        # Construct dict forms of any model objects needed in order to build this model.
+
+        zone_assignment_summary_target_model = {}  # ZoneAssignmentSummaryTarget
+        zone_assignment_summary_target_model['type'] = 'Account'
+        zone_assignment_summary_target_model['id'] = 'testString'
+
+        zone_assignment_summary_zone_model = {}  # ZoneAssignmentSummaryZone
+        zone_assignment_summary_zone_model['id'] = 'testString'
+
+        # Construct a json representation of a ZoneAssignmentSummary model
+        zone_assignment_summary_model_json = {}
+        zone_assignment_summary_model_json['id'] = 'testString'
+        zone_assignment_summary_model_json['crn'] = 'testString'
+        zone_assignment_summary_model_json['account_id'] = 'testString'
+        zone_assignment_summary_model_json['target'] = zone_assignment_summary_target_model
+        zone_assignment_summary_model_json['zone'] = zone_assignment_summary_zone_model
+        zone_assignment_summary_model_json['status'] = 'accepted'
+        zone_assignment_summary_model_json['href'] = 'testString'
+        zone_assignment_summary_model_json['created_at'] = '2019-01-01T12:00:00Z'
+        zone_assignment_summary_model_json['created_by_id'] = 'testString'
+        zone_assignment_summary_model_json['last_modified_at'] = '2019-01-01T12:00:00Z'
+        zone_assignment_summary_model_json['last_modified_by_id'] = 'testString'
+
+        # Construct a model instance of ZoneAssignmentSummary by calling from_dict on the json representation
+        zone_assignment_summary_model = ZoneAssignmentSummary.from_dict(zone_assignment_summary_model_json)
+        assert zone_assignment_summary_model != False
+
+        # Construct a model instance of ZoneAssignmentSummary by calling from_dict on the json representation
+        zone_assignment_summary_model_dict = ZoneAssignmentSummary.from_dict(
+            zone_assignment_summary_model_json
+        ).__dict__
+        zone_assignment_summary_model2 = ZoneAssignmentSummary(**zone_assignment_summary_model_dict)
+
+        # Verify the model instances are equivalent
+        assert zone_assignment_summary_model == zone_assignment_summary_model2
+
+        # Convert model instance back to dict and verify no loss of data
+        zone_assignment_summary_model_json2 = zone_assignment_summary_model.to_dict()
+        assert zone_assignment_summary_model_json2 == zone_assignment_summary_model_json
+
+
+class TestModel_ZoneAssignmentSummaryTarget:
+    """
+    Test Class for ZoneAssignmentSummaryTarget
+    """
+
+    def test_zone_assignment_summary_target_serialization(self):
+        """
+        Test serialization/deserialization for ZoneAssignmentSummaryTarget
+        """
+
+        # Construct a json representation of a ZoneAssignmentSummaryTarget model
+        zone_assignment_summary_target_model_json = {}
+        zone_assignment_summary_target_model_json['type'] = 'Account'
+        zone_assignment_summary_target_model_json['id'] = 'testString'
+
+        # Construct a model instance of ZoneAssignmentSummaryTarget by calling from_dict on the json representation
+        zone_assignment_summary_target_model = ZoneAssignmentSummaryTarget.from_dict(
+            zone_assignment_summary_target_model_json
+        )
+        assert zone_assignment_summary_target_model != False
+
+        # Construct a model instance of ZoneAssignmentSummaryTarget by calling from_dict on the json representation
+        zone_assignment_summary_target_model_dict = ZoneAssignmentSummaryTarget.from_dict(
+            zone_assignment_summary_target_model_json
+        ).__dict__
+        zone_assignment_summary_target_model2 = ZoneAssignmentSummaryTarget(**zone_assignment_summary_target_model_dict)
+
+        # Verify the model instances are equivalent
+        assert zone_assignment_summary_target_model == zone_assignment_summary_target_model2
+
+        # Convert model instance back to dict and verify no loss of data
+        zone_assignment_summary_target_model_json2 = zone_assignment_summary_target_model.to_dict()
+        assert zone_assignment_summary_target_model_json2 == zone_assignment_summary_target_model_json
+
+
+class TestModel_ZoneAssignmentSummaryZone:
+    """
+    Test Class for ZoneAssignmentSummaryZone
+    """
+
+    def test_zone_assignment_summary_zone_serialization(self):
+        """
+        Test serialization/deserialization for ZoneAssignmentSummaryZone
+        """
+
+        # Construct a json representation of a ZoneAssignmentSummaryZone model
+        zone_assignment_summary_zone_model_json = {}
+        zone_assignment_summary_zone_model_json['id'] = 'testString'
+
+        # Construct a model instance of ZoneAssignmentSummaryZone by calling from_dict on the json representation
+        zone_assignment_summary_zone_model = ZoneAssignmentSummaryZone.from_dict(
+            zone_assignment_summary_zone_model_json
+        )
+        assert zone_assignment_summary_zone_model != False
+
+        # Construct a model instance of ZoneAssignmentSummaryZone by calling from_dict on the json representation
+        zone_assignment_summary_zone_model_dict = ZoneAssignmentSummaryZone.from_dict(
+            zone_assignment_summary_zone_model_json
+        ).__dict__
+        zone_assignment_summary_zone_model2 = ZoneAssignmentSummaryZone(**zone_assignment_summary_zone_model_dict)
+
+        # Verify the model instances are equivalent
+        assert zone_assignment_summary_zone_model == zone_assignment_summary_zone_model2
+
+        # Convert model instance back to dict and verify no loss of data
+        zone_assignment_summary_zone_model_json2 = zone_assignment_summary_zone_model.to_dict()
+        assert zone_assignment_summary_zone_model_json2 == zone_assignment_summary_zone_model_json
+
+
+class TestModel_ZoneAssignmentTarget:
+    """
+    Test Class for ZoneAssignmentTarget
+    """
+
+    def test_zone_assignment_target_serialization(self):
+        """
+        Test serialization/deserialization for ZoneAssignmentTarget
+        """
+
+        # Construct a json representation of a ZoneAssignmentTarget model
+        zone_assignment_target_model_json = {}
+        zone_assignment_target_model_json['type'] = 'Account'
+        zone_assignment_target_model_json['id'] = 'testString'
+
+        # Construct a model instance of ZoneAssignmentTarget by calling from_dict on the json representation
+        zone_assignment_target_model = ZoneAssignmentTarget.from_dict(zone_assignment_target_model_json)
+        assert zone_assignment_target_model != False
+
+        # Construct a model instance of ZoneAssignmentTarget by calling from_dict on the json representation
+        zone_assignment_target_model_dict = ZoneAssignmentTarget.from_dict(zone_assignment_target_model_json).__dict__
+        zone_assignment_target_model2 = ZoneAssignmentTarget(**zone_assignment_target_model_dict)
+
+        # Verify the model instances are equivalent
+        assert zone_assignment_target_model == zone_assignment_target_model2
+
+        # Convert model instance back to dict and verify no loss of data
+        zone_assignment_target_model_json2 = zone_assignment_target_model.to_dict()
+        assert zone_assignment_target_model_json2 == zone_assignment_target_model_json
+
+
+class TestModel_ZoneAssignmentZone:
+    """
+    Test Class for ZoneAssignmentZone
+    """
+
+    def test_zone_assignment_zone_serialization(self):
+        """
+        Test serialization/deserialization for ZoneAssignmentZone
+        """
+
+        # Construct a json representation of a ZoneAssignmentZone model
+        zone_assignment_zone_model_json = {}
+        zone_assignment_zone_model_json['id'] = 'testString'
+
+        # Construct a model instance of ZoneAssignmentZone by calling from_dict on the json representation
+        zone_assignment_zone_model = ZoneAssignmentZone.from_dict(zone_assignment_zone_model_json)
+        assert zone_assignment_zone_model != False
+
+        # Construct a model instance of ZoneAssignmentZone by calling from_dict on the json representation
+        zone_assignment_zone_model_dict = ZoneAssignmentZone.from_dict(zone_assignment_zone_model_json).__dict__
+        zone_assignment_zone_model2 = ZoneAssignmentZone(**zone_assignment_zone_model_dict)
+
+        # Verify the model instances are equivalent
+        assert zone_assignment_zone_model == zone_assignment_zone_model2
+
+        # Convert model instance back to dict and verify no loss of data
+        zone_assignment_zone_model_json2 = zone_assignment_zone_model.to_dict()
+        assert zone_assignment_zone_model_json2 == zone_assignment_zone_model_json
+
+
+class TestModel_ZoneAssignmentZoneSpec:
+    """
+    Test Class for ZoneAssignmentZoneSpec
+    """
+
+    def test_zone_assignment_zone_spec_serialization(self):
+        """
+        Test serialization/deserialization for ZoneAssignmentZoneSpec
+        """
+
+        # Construct a json representation of a ZoneAssignmentZoneSpec model
+        zone_assignment_zone_spec_model_json = {}
+        zone_assignment_zone_spec_model_json['id'] = 'testString'
+
+        # Construct a model instance of ZoneAssignmentZoneSpec by calling from_dict on the json representation
+        zone_assignment_zone_spec_model = ZoneAssignmentZoneSpec.from_dict(zone_assignment_zone_spec_model_json)
+        assert zone_assignment_zone_spec_model != False
+
+        # Construct a model instance of ZoneAssignmentZoneSpec by calling from_dict on the json representation
+        zone_assignment_zone_spec_model_dict = ZoneAssignmentZoneSpec.from_dict(
+            zone_assignment_zone_spec_model_json
+        ).__dict__
+        zone_assignment_zone_spec_model2 = ZoneAssignmentZoneSpec(**zone_assignment_zone_spec_model_dict)
+
+        # Verify the model instances are equivalent
+        assert zone_assignment_zone_spec_model == zone_assignment_zone_spec_model2
+
+        # Convert model instance back to dict and verify no loss of data
+        zone_assignment_zone_spec_model_json2 = zone_assignment_zone_spec_model.to_dict()
+        assert zone_assignment_zone_spec_model_json2 == zone_assignment_zone_spec_model_json
+
+
 class TestModel_ZoneList:
     """
     Test Class for ZoneList
@@ -2751,10 +4250,19 @@ class TestModel_ZoneList:
         zone_summary_model['last_modified_at'] = '2019-01-01T12:00:00Z'
         zone_summary_model['last_modified_by_id'] = 'testString'
 
+        zone_list_first_model = {}  # ZoneListFirst
+        zone_list_first_model['href'] = 'testString'
+
+        zone_list_next_model = {}  # ZoneListNext
+        zone_list_next_model['href'] = 'testString'
+
         # Construct a json representation of a ZoneList model
         zone_list_model_json = {}
         zone_list_model_json['count'] = 38
         zone_list_model_json['zones'] = [zone_summary_model]
+        zone_list_model_json['limit'] = 38
+        zone_list_model_json['first'] = zone_list_first_model
+        zone_list_model_json['next'] = zone_list_next_model
 
         # Construct a model instance of ZoneList by calling from_dict on the json representation
         zone_list_model = ZoneList.from_dict(zone_list_model_json)
@@ -2770,6 +4278,66 @@ class TestModel_ZoneList:
         # Convert model instance back to dict and verify no loss of data
         zone_list_model_json2 = zone_list_model.to_dict()
         assert zone_list_model_json2 == zone_list_model_json
+
+
+class TestModel_ZoneListFirst:
+    """
+    Test Class for ZoneListFirst
+    """
+
+    def test_zone_list_first_serialization(self):
+        """
+        Test serialization/deserialization for ZoneListFirst
+        """
+
+        # Construct a json representation of a ZoneListFirst model
+        zone_list_first_model_json = {}
+        zone_list_first_model_json['href'] = 'testString'
+
+        # Construct a model instance of ZoneListFirst by calling from_dict on the json representation
+        zone_list_first_model = ZoneListFirst.from_dict(zone_list_first_model_json)
+        assert zone_list_first_model != False
+
+        # Construct a model instance of ZoneListFirst by calling from_dict on the json representation
+        zone_list_first_model_dict = ZoneListFirst.from_dict(zone_list_first_model_json).__dict__
+        zone_list_first_model2 = ZoneListFirst(**zone_list_first_model_dict)
+
+        # Verify the model instances are equivalent
+        assert zone_list_first_model == zone_list_first_model2
+
+        # Convert model instance back to dict and verify no loss of data
+        zone_list_first_model_json2 = zone_list_first_model.to_dict()
+        assert zone_list_first_model_json2 == zone_list_first_model_json
+
+
+class TestModel_ZoneListNext:
+    """
+    Test Class for ZoneListNext
+    """
+
+    def test_zone_list_next_serialization(self):
+        """
+        Test serialization/deserialization for ZoneListNext
+        """
+
+        # Construct a json representation of a ZoneListNext model
+        zone_list_next_model_json = {}
+        zone_list_next_model_json['href'] = 'testString'
+
+        # Construct a model instance of ZoneListNext by calling from_dict on the json representation
+        zone_list_next_model = ZoneListNext.from_dict(zone_list_next_model_json)
+        assert zone_list_next_model != False
+
+        # Construct a model instance of ZoneListNext by calling from_dict on the json representation
+        zone_list_next_model_dict = ZoneListNext.from_dict(zone_list_next_model_json).__dict__
+        zone_list_next_model2 = ZoneListNext(**zone_list_next_model_dict)
+
+        # Verify the model instances are equivalent
+        assert zone_list_next_model == zone_list_next_model2
+
+        # Convert model instance back to dict and verify no loss of data
+        zone_list_next_model_json2 = zone_list_next_model.to_dict()
+        assert zone_list_next_model_json2 == zone_list_next_model_json
 
 
 class TestModel_ZoneSummary:
