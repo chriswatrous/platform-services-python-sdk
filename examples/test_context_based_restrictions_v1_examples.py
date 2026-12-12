@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# (C) Copyright IBM Corp. 2024.
+# (C) Copyright IBM Corp. 2026.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -17,9 +17,11 @@
 Examples for ContextBasedRestrictionsV1
 """
 
-from ibm_cloud_sdk_core import ApiException, read_external_sources
+import json
 import os
+import time
 import pytest
+from ibm_cloud_sdk_core import ApiException, read_external_sources
 from ibm_platform_services.context_based_restrictions_v1 import *
 
 #
@@ -33,7 +35,7 @@ from ibm_platform_services.context_based_restrictions_v1 import *
 # CONTEXT_BASED_RESTRICTIONS_TEST_ACCOUNT_ID=<the id of the account under which test CBR zones and rules are created>
 # CONTEXT_BASED_RESTRICTIONS_TEST_SERVICE_NAME=<the name of the service to be associated with the test CBR rules>
 # CONTEXT_BASED_RESTRICTIONS_TEST_VPC_CRN=<the CRN of the vpc instance to be associated with the test CBR rules>
-#
+# CONTEXT_BASED_RESTRICTIONS_TEST_TARGET_ACCOUNT_ID=<the id of the target account for zone assignments>
 #
 # These configuration properties can be exported as environment variables, or stored
 # in a configuration file and then:
@@ -48,10 +50,13 @@ config = None
 account_id = None
 service_name = None
 vpc_crn = None
+target_account_id = None
 zone_id = None
 zone_rev = None
 rule_id = None
 rule_rev = None
+zone_assignment_id = None
+zone_assignment_rev = None
 
 
 ##############################################################################
@@ -88,6 +93,9 @@ class TestContextBasedRestrictionsV1Examples:
 
             global vpc_crn
             vpc_crn = config['TEST_VPC_CRN']
+
+            global target_account_id
+            target_account_id = config['TEST_TARGET_ACCOUNT_ID']
 
         print('Setup complete.')
 
@@ -497,6 +505,134 @@ class TestContextBasedRestrictionsV1Examples:
             pytest.fail(str(e))
 
     @needscredentials
+    def test_create_zone_assignment_example(self):
+        """
+        create_zone_assignment request example
+        """
+        try:
+            print('\ncreate_zone_assignment() result:')
+
+            # begin-create_zone_assignment
+
+            enterprise_target_model = {
+                'type': 'Account',
+                'id': target_account_id,
+            }
+
+            zone_spec_model = {
+                'id': zone_id,
+            }
+
+            response = context_based_restrictions_service.create_zone_assignment(
+                account_id=account_id,
+                target=enterprise_target_model,
+                zones=[zone_spec_model],
+            )
+            result = response.get_result()
+
+            print(json.dumps(result, indent=2))
+
+            # end-create_zone_assignment
+
+            global zone_assignment_id
+            zone_assignment_id = result['assignments'][0]['id']
+            global zone_assignment_rev
+            zone_assignment_rev = response.headers.get('ETag')
+
+        except ApiException as e:
+            pytest.fail(str(e))
+
+    @needscredentials
+    def test_list_zone_assignments_example(self):
+        """
+        list_zone_assignments request example
+        """
+        try:
+            print('\nlist_zone_assignments() result:')
+
+            # begin-list_zone_assignments
+
+            response = context_based_restrictions_service.list_zone_assignments(
+                account_id=account_id,
+                zone_id=zone_id,
+            )
+            result = response.get_result()
+
+            print(json.dumps(result, indent=2))
+
+            # end-list_zone_assignments
+
+        except ApiException as e:
+            pytest.fail(str(e))
+
+    @needscredentials
+    def test_get_zone_assignment_example(self):
+        """
+        get_zone_assignment request example
+        """
+        try:
+            print('\nget_zone_assignment() result:')
+
+            # begin-get_zone_assignment
+
+            response = context_based_restrictions_service.get_zone_assignment(
+                zone_assignment_id=zone_assignment_id,
+            )
+            zone_assignment = response.get_result()
+
+            print(json.dumps(zone_assignment, indent=2))
+
+            # end-get_zone_assignment
+
+        except ApiException as e:
+            pytest.fail(str(e))
+
+    @needscredentials
+    def test_patch_zone_assignment_example(self):
+        """
+        patch_zone_assignment request example
+        """
+        try:
+            print('\npatch_zone_assignment() result:')
+
+            # begin-patch_zone_assignment
+
+            response = context_based_restrictions_service.patch_zone_assignment(
+                zone_assignment_id=zone_assignment_id,
+                if_match=zone_assignment_rev,
+            )
+            zone_assignment = response.get_result()
+
+            print(json.dumps(zone_assignment, indent=2))
+
+            # end-patch_zone_assignment
+
+        except ApiException as e:
+            pytest.fail(str(e))
+
+    @needscredentials
+    def test_delete_zone_assignment_example(self):
+        """
+        delete_zone_assignment request example
+        """
+        try:
+            # begin-delete_zone_assignment
+
+            response = context_based_restrictions_service.delete_zone_assignment(
+                zone_assignment_id=zone_assignment_id,
+            )
+
+            print('\ndelete_zone_assignment() response status code: ', response.get_status_code())
+
+            # end-delete_zone_assignment
+
+            # Wait because the delete operation is asynchronous.
+            self.wait_for_zone_assignment_to_not_exist()
+
+        except ApiException as e:
+            pytest.fail(str(e))
+
+    @needscredentials
     def test_delete_zone_example(self):
         """
         delete_zone request example
@@ -513,6 +649,19 @@ class TestContextBasedRestrictionsV1Examples:
 
         except ApiException as e:
             pytest.fail(str(e))
+
+    def wait_for_zone_assignment_to_not_exist(self):
+        print("Waiting for zone assignment to not exist.", end="", flush=True)
+        for _ in range(60):
+            try:
+                context_based_restrictions_service.get_zone_assignment(zone_assignment_id=zone_assignment_id)
+            except ApiException as e:
+                if e.status_code == 404:
+                    return
+                raise
+            print(".", end="", flush=True)
+            time.sleep(2)
+        pytest.fail("Zone assignment was not deleted in time")
 
 
 # endregion

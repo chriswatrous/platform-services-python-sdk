@@ -18,11 +18,13 @@ Integration Tests for ContextBasedRestrictionsV1
 """
 
 import os
+import time
+from types import SimpleNamespace
 import uuid
 
 import pytest
-from ibm_cloud_sdk_core import *
-from ibm_platform_services.context_based_restrictions_v1 import *
+from ibm_cloud_sdk_core import ApiException, read_external_sources
+from ibm_platform_services.context_based_restrictions_v1 import ContextBasedRestrictionsV1
 
 # Config file name
 config_file = 'context_based_restrictions_v1.env'
@@ -34,11 +36,14 @@ class TestContextBasedRestrictionsV1:
     """
 
     test_account_id = None
+    target_account_id = None
     service_name = None
     zone_id = None
     zone_rev = None
     rule_id = None
     rule_rev = None
+    zone_assignment_id = None
+    zone_assignment_rev = None
 
     NonExistentID = "1234567890abcdef1234567890abcdef"
     InvalidID = "this_is_an_invalid_id"
@@ -56,8 +61,9 @@ class TestContextBasedRestrictionsV1:
 
             cls.context_based_restrictions_service.enable_retries()
 
-            TestContextBasedRestrictionsV1.test_account_id = cls.config['TEST_ACCOUNT_ID']
-            TestContextBasedRestrictionsV1.service_name = cls.config['TEST_SERVICE_NAME']
+            cls.test_account_id = cls.config['TEST_ACCOUNT_ID']
+            cls.service_name = cls.config['TEST_SERVICE_NAME']
+            cls.target_account_id = cls.config['TEST_TARGET_ACCOUNT_ID']
 
         print('Setup complete.')
 
@@ -731,6 +737,135 @@ class TestContextBasedRestrictionsV1:
             )
 
     @needscredentials
+    def test_create_zone_assignment(self):
+        enterprise_target_model = {
+            'type': 'Account',
+            'id': TestContextBasedRestrictionsV1.target_account_id,
+        }
+
+        zone_spec_model = {
+            'id': TestContextBasedRestrictionsV1.zone_id,
+        }
+
+        response = self.context_based_restrictions_service.create_zone_assignment(
+            account_id=TestContextBasedRestrictionsV1.test_account_id,
+            target=enterprise_target_model,
+            zones=[zone_spec_model],
+            transaction_id=self.getTransactionID(),
+        )
+
+        assert response.get_status_code() == 201
+        result = response.get_result()
+        assert type(result) is dict
+        assert len(result['assignments']) == 1
+        TestContextBasedRestrictionsV1.zone_assignment_id = result['assignments'][0]['id']
+        TestContextBasedRestrictionsV1.zone_assignment_rev = response.headers.get('ETag')
+
+    @needscredentials
+    def test_list_zone_assignments(self):
+        response = self.context_based_restrictions_service.list_zone_assignments(
+            account_id=TestContextBasedRestrictionsV1.test_account_id,
+            zone_id=TestContextBasedRestrictionsV1.zone_id,
+            transaction_id=self.getTransactionID(),
+        )
+
+        assert response.get_status_code() == 200
+        result = response.get_result()
+        assert type(result) is dict
+        assignment_ids = [assignment['id'] for assignment in result['assignments']]
+        assert assignment_ids == [TestContextBasedRestrictionsV1.zone_assignment_id]
+
+    @needscredentials
+    def test_get_zone_assignment(self):
+        response = self.context_based_restrictions_service.get_zone_assignment(
+            zone_assignment_id=TestContextBasedRestrictionsV1.zone_assignment_id,
+            transaction_id=self.getTransactionID(),
+        )
+
+        assert response.get_status_code() == 200
+        assignment = response.get_result()
+        assert type(assignment) is dict
+        assert assignment['id'] == TestContextBasedRestrictionsV1.zone_assignment_id
+
+    @needscredentials
+    def test_patch_zone_assignment(self):
+        response = self.context_based_restrictions_service.patch_zone_assignment(
+            zone_assignment_id=TestContextBasedRestrictionsV1.zone_assignment_id,
+            if_match=TestContextBasedRestrictionsV1.zone_assignment_rev,
+            transaction_id=self.getTransactionID(),
+        )
+
+        assert response.get_status_code() == 200
+        assignment = response.get_result()
+        assert type(assignment) is dict
+        assert assignment['id'] == TestContextBasedRestrictionsV1.zone_assignment_id
+
+    @needscredentials
+    def test_delete_zone_assignment(self):
+        response = self.context_based_restrictions_service.delete_zone_assignment(
+            zone_assignment_id=TestContextBasedRestrictionsV1.zone_assignment_id,
+            transaction_id=self.getTransactionID(),
+        )
+
+        assert response.get_status_code() == 200
+
+        # Wait because the delete operation is asynchronous.
+        self.wait_for_zone_assignment_to_not_exist()
+
+    @needscredentials
+    def test_create_zone_assignment_with_nonexistent_account_id_error(self):
+        enterprise_target_model = {
+            'type': 'Account',
+            'id': TestContextBasedRestrictionsV1.target_account_id,
+        }
+
+        zone_spec_model = {
+            'id': TestContextBasedRestrictionsV1.zone_id,
+        }
+
+        with pytest.raises(ApiException, match="403"):
+            self.context_based_restrictions_service.create_zone_assignment(
+                account_id=self.NonExistentID,
+                target=enterprise_target_model,
+                zones=[zone_spec_model],
+                transaction_id=self.getTransactionID(),
+            )
+
+    @needscredentials
+    def test_list_zone_assignments_with_invalid_account_id_parameter_error(self):
+        with pytest.raises(ApiException, match="400"):
+            self.context_based_restrictions_service.list_zone_assignments(
+                account_id=self.InvalidID,
+                zone_id=TestContextBasedRestrictionsV1.zone_id,
+                transaction_id=self.getTransactionID(),
+            )
+
+    @needscredentials
+    def test_get_zone_assignment_with_invalid_assignment_id_error(self):
+        with pytest.raises(ApiException, match="400"):
+            self.context_based_restrictions_service.get_zone_assignment(
+                zone_assignment_id=self.InvalidID,
+                transaction_id=self.getTransactionID(),
+            )
+
+    @needscredentials
+    def test_patch_zone_assignment_with_invalid_assignment_id_error(self):
+        with pytest.raises(ApiException, match="400"):
+            self.context_based_restrictions_service.patch_zone_assignment(
+                zone_assignment_id=self.InvalidID,
+                if_match="test",
+                transaction_id=self.getTransactionID(),
+            )
+
+    @needscredentials
+    def test_delete_zone_assignment_with_invalid_assignment_id_error(self):
+        with pytest.raises(ApiException, match="400"):
+            self.context_based_restrictions_service.delete_zone_assignment(
+                zone_assignment_id=self.InvalidID,
+                transaction_id=self.getTransactionID(),
+            )
+
+    @needscredentials
     def test_delete_zone(self):
         delete_zone_response = self.context_based_restrictions_service.delete_zone(
             zone_id=TestContextBasedRestrictionsV1.zone_id, transaction_id=self.getTransactionID()
@@ -747,3 +882,15 @@ class TestContextBasedRestrictionsV1:
 
     def getTransactionID(self):
         return "sdk-test-" + str(uuid.uuid4())
+
+    def wait_for_zone_assignment_to_not_exist(self):
+        for _ in range(60):
+            try:
+                self.context_based_restrictions_service.get_zone_assignment(
+                    zone_assignment_id=TestContextBasedRestrictionsV1.zone_assignment_id)
+            except ApiException as e:
+                if e.status_code == 404:
+                    return
+                raise
+            time.sleep(2)
+        pytest.fail("Zone assignment was not deleted in time")
