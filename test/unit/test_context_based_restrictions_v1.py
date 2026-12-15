@@ -1978,7 +1978,7 @@ class TestCreateZoneAssignment:
         """
         # Set up mock
         url = preprocess_url('/v1/zone_assignments')
-        mock_response = '{"assignments": [{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
+        mock_response = '{"assignments": [{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "operation": "apply", "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
         responses.add(
             responses.POST,
             url,
@@ -2038,7 +2038,7 @@ class TestCreateZoneAssignment:
         """
         # Set up mock
         url = preprocess_url('/v1/zone_assignments')
-        mock_response = '{"assignments": [{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
+        mock_response = '{"assignments": [{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "operation": "apply", "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
         responses.add(
             responses.POST,
             url,
@@ -2076,7 +2076,7 @@ class TestListZoneAssignments:
         """
         # Set up mock
         url = preprocess_url('/v1/zone_assignments')
-        mock_response = '{"count": 5, "assignments": [{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
+        mock_response = '{"count": 5, "assignments": [{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "operation": "apply", "status": "accepted", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
         responses.add(
             responses.GET,
             url,
@@ -2137,7 +2137,7 @@ class TestListZoneAssignments:
         """
         # Set up mock
         url = preprocess_url('/v1/zone_assignments')
-        mock_response = '{"count": 5, "assignments": [{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
+        mock_response = '{"count": 5, "assignments": [{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "operation": "apply", "status": "accepted", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
         responses.add(
             responses.GET,
             url,
@@ -2179,7 +2179,7 @@ class TestListZoneAssignments:
         """
         # Set up mock
         url = preprocess_url('/v1/zone_assignments')
-        mock_response = '{"count": 5, "assignments": [{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
+        mock_response = '{"count": 5, "assignments": [{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "operation": "apply", "status": "accepted", "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}]}'
         responses.add(
             responses.GET,
             url,
@@ -2222,7 +2222,7 @@ class TestGetZoneAssignment:
         """
         # Set up mock
         url = preprocess_url('/v1/zone_assignments/testString')
-        mock_response = '{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
+        mock_response = '{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "operation": "apply", "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
         responses.add(
             responses.GET,
             url,
@@ -2264,7 +2264,7 @@ class TestGetZoneAssignment:
         """
         # Set up mock
         url = preprocess_url('/v1/zone_assignments/testString')
-        mock_response = '{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
+        mock_response = '{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "operation": "apply", "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
         responses.add(
             responses.GET,
             url,
@@ -2302,7 +2302,7 @@ class TestGetZoneAssignment:
         """
         # Set up mock
         url = preprocess_url('/v1/zone_assignments/testString')
-        mock_response = '{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
+        mock_response = '{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "operation": "apply", "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
         responses.add(
             responses.GET,
             url,
@@ -2345,7 +2345,7 @@ class TestPatchZoneAssignment:
         """
         # Set up mock
         url = preprocess_url('/v1/zone_assignments/testString')
-        mock_response = '{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
+        mock_response = '{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "operation": "apply", "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
         responses.add(
             responses.PATCH,
             url,
@@ -2395,7 +2395,7 @@ class TestPatchZoneAssignment:
         """
         # Set up mock
         url = preprocess_url('/v1/zone_assignments/testString')
-        mock_response = '{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
+        mock_response = '{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "operation": "apply", "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
         responses.add(
             responses.PATCH,
             url,
@@ -2435,7 +2435,7 @@ class TestPatchZoneAssignment:
         """
         # Set up mock
         url = preprocess_url('/v1/zone_assignments/testString')
-        mock_response = '{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
+        mock_response = '{"id": "id", "crn": "crn", "account_id": "account_id", "target": {"type": "Account", "id": "id"}, "zone": {"id": "id"}, "operation": "apply", "status": "accepted", "resources": [{"target": {"type": "Account", "id": "id"}, "zone": {"resource_created": {"id": "id"}, "error_message": {"errors": [{"code": "code", "message": "message", "more_info": "more_info", "target": {"type": "field", "name": "name", "value": "value"}, "cause": "cause"}], "trace": "trace", "status_code": 11}}}], "href": "href", "created_at": "2019-01-01T12:00:00.000Z", "created_by_id": "created_by_id", "last_modified_at": "2019-01-01T12:00:00.000Z", "last_modified_by_id": "last_modified_by_id"}'
         responses.add(
             responses.PATCH,
             url,
@@ -3780,6 +3780,7 @@ class TestModel_ZoneAssignment:
         zone_assignment_model_json['account_id'] = 'testString'
         zone_assignment_model_json['target'] = zone_assignment_target_model
         zone_assignment_model_json['zone'] = zone_assignment_zone_model
+        zone_assignment_model_json['operation'] = 'apply'
         zone_assignment_model_json['status'] = 'accepted'
         zone_assignment_model_json['resources'] = [zone_assignment_resource_model]
         zone_assignment_model_json['href'] = 'testString'
@@ -3861,6 +3862,7 @@ class TestModel_ZoneAssignmentBulkOutput:
         zone_assignment_model['account_id'] = 'testString'
         zone_assignment_model['target'] = zone_assignment_target_model
         zone_assignment_model['zone'] = zone_assignment_zone_model
+        zone_assignment_model['operation'] = 'apply'
         zone_assignment_model['status'] = 'accepted'
         zone_assignment_model['resources'] = [zone_assignment_resource_model]
         zone_assignment_model['href'] = 'testString'
@@ -3916,6 +3918,7 @@ class TestModel_ZoneAssignmentList:
         zone_assignment_summary_model['account_id'] = 'testString'
         zone_assignment_summary_model['target'] = zone_assignment_summary_target_model
         zone_assignment_summary_model['zone'] = zone_assignment_summary_zone_model
+        zone_assignment_summary_model['operation'] = 'apply'
         zone_assignment_summary_model['status'] = 'accepted'
         zone_assignment_summary_model['href'] = 'testString'
         zone_assignment_summary_model['created_at'] = '2019-01-01T12:00:00Z'
@@ -4033,6 +4036,7 @@ class TestModel_ZoneAssignmentSummary:
         zone_assignment_summary_model_json['account_id'] = 'testString'
         zone_assignment_summary_model_json['target'] = zone_assignment_summary_target_model
         zone_assignment_summary_model_json['zone'] = zone_assignment_summary_zone_model
+        zone_assignment_summary_model_json['operation'] = 'apply'
         zone_assignment_summary_model_json['status'] = 'accepted'
         zone_assignment_summary_model_json['href'] = 'testString'
         zone_assignment_summary_model_json['created_at'] = '2019-01-01T12:00:00Z'

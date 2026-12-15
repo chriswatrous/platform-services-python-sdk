@@ -4021,6 +4021,8 @@ class ZoneAssignment:
     :param str account_id: The ID of the account that owns the zones being assigned.
     :param ZoneAssignmentTarget target: The enterprise target entity.
     :param ZoneAssignmentZone zone: The zone that was assigned.
+    :param str operation: The last or in-progress enterprise operation on the zone
+          assignment.
     :param str status: The current status of the zone assignment.
     :param List[ZoneAssignmentResource] resources: The per-target results of
           applying the assignment.
@@ -4040,6 +4042,7 @@ class ZoneAssignment:
         account_id: str,
         target: 'ZoneAssignmentTarget',
         zone: 'ZoneAssignmentZone',
+        operation: str,
         status: str,
         resources: List['ZoneAssignmentResource'],
         href: str,
@@ -4057,6 +4060,8 @@ class ZoneAssignment:
                assigned.
         :param ZoneAssignmentTarget target: The enterprise target entity.
         :param ZoneAssignmentZone zone: The zone that was assigned.
+        :param str operation: The last or in-progress enterprise operation on the
+               zone assignment.
         :param str status: The current status of the zone assignment.
         :param List[ZoneAssignmentResource] resources: The per-target results of
                applying the assignment.
@@ -4073,6 +4078,7 @@ class ZoneAssignment:
         self.account_id = account_id
         self.target = target
         self.zone = zone
+        self.operation = operation
         self.status = status
         self.resources = resources
         self.href = href
@@ -4105,6 +4111,10 @@ class ZoneAssignment:
             args['zone'] = ZoneAssignmentZone.from_dict(zone)
         else:
             raise ValueError('Required property \'zone\' not present in ZoneAssignment JSON')
+        if (operation := _dict.get('operation')) is not None:
+            args['operation'] = operation
+        else:
+            raise ValueError('Required property \'operation\' not present in ZoneAssignment JSON')
         if (status := _dict.get('status')) is not None:
             args['status'] = status
         else:
@@ -4159,6 +4169,8 @@ class ZoneAssignment:
                 _dict['zone'] = self.zone
             else:
                 _dict['zone'] = self.zone.to_dict()
+        if hasattr(self, 'operation') and self.operation is not None:
+            _dict['operation'] = self.operation
         if hasattr(self, 'status') and self.status is not None:
             _dict['status'] = self.status
         if hasattr(self, 'resources') and self.resources is not None:
@@ -4198,6 +4210,15 @@ class ZoneAssignment:
     def __ne__(self, other: 'ZoneAssignment') -> bool:
         """Return `true` when self and other are not equal, false otherwise."""
         return not self == other
+
+    class OperationEnum(str, Enum):
+        """
+        The last or in-progress enterprise operation on the zone assignment.
+        """
+
+        APPLY = 'apply'
+        UPDATE = 'update'
+        REMOVE = 'remove'
 
     class StatusEnum(str, Enum):
         """
@@ -4440,6 +4461,8 @@ class ZoneAssignmentSummary:
     :param str account_id: The ID of the account that owns the zones being assigned.
     :param ZoneAssignmentSummaryTarget target: The enterprise target entity.
     :param ZoneAssignmentSummaryZone zone: The zone that was assigned.
+    :param str operation: The last or in-progress enterprise operation on the zone
+          assignment.
     :param str status: The current status of the zone assignment.
     :param str href: The href link to the resource.
     :param datetime created_at: The time the resource was created.
@@ -4457,6 +4480,7 @@ class ZoneAssignmentSummary:
         account_id: str,
         target: 'ZoneAssignmentSummaryTarget',
         zone: 'ZoneAssignmentSummaryZone',
+        operation: str,
         status: str,
         href: str,
         created_at: datetime,
@@ -4473,6 +4497,8 @@ class ZoneAssignmentSummary:
                assigned.
         :param ZoneAssignmentSummaryTarget target: The enterprise target entity.
         :param ZoneAssignmentSummaryZone zone: The zone that was assigned.
+        :param str operation: The last or in-progress enterprise operation on the
+               zone assignment.
         :param str status: The current status of the zone assignment.
         :param str href: The href link to the resource.
         :param datetime created_at: The time the resource was created.
@@ -4487,6 +4513,7 @@ class ZoneAssignmentSummary:
         self.account_id = account_id
         self.target = target
         self.zone = zone
+        self.operation = operation
         self.status = status
         self.href = href
         self.created_at = created_at
@@ -4518,6 +4545,10 @@ class ZoneAssignmentSummary:
             args['zone'] = ZoneAssignmentSummaryZone.from_dict(zone)
         else:
             raise ValueError('Required property \'zone\' not present in ZoneAssignmentSummary JSON')
+        if (operation := _dict.get('operation')) is not None:
+            args['operation'] = operation
+        else:
+            raise ValueError('Required property \'operation\' not present in ZoneAssignmentSummary JSON')
         if (status := _dict.get('status')) is not None:
             args['status'] = status
         else:
@@ -4568,6 +4599,8 @@ class ZoneAssignmentSummary:
                 _dict['zone'] = self.zone
             else:
                 _dict['zone'] = self.zone.to_dict()
+        if hasattr(self, 'operation') and self.operation is not None:
+            _dict['operation'] = self.operation
         if hasattr(self, 'status') and self.status is not None:
             _dict['status'] = self.status
         if hasattr(self, 'href') and self.href is not None:
@@ -4599,6 +4632,15 @@ class ZoneAssignmentSummary:
     def __ne__(self, other: 'ZoneAssignmentSummary') -> bool:
         """Return `true` when self and other are not equal, false otherwise."""
         return not self == other
+
+    class OperationEnum(str, Enum):
+        """
+        The last or in-progress enterprise operation on the zone assignment.
+        """
+
+        APPLY = 'apply'
+        UPDATE = 'update'
+        REMOVE = 'remove'
 
     class StatusEnum(str, Enum):
         """
